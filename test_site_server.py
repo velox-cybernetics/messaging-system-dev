@@ -10,52 +10,71 @@ app = FastAPI()
 #its done by passing in, allow_origins=["*"], which lets this server accept POSTs from any site, and thus also test-site
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["POST", "OPTIONS"], allow_headers=["Content-Type"])
 
+#dict to keep of tasks for current ids
+id_task_dict: dict[str, asyncio.Task] = {}
 
-state_dict: dict[str, asyncio.Task] = {}
+#dict to store a list of text and attachments, for a particular id
 message_batch_dict: dict[str, list] = {}
+   
+BATCH_TIME: int = 30
 
-#main batch function for blooio 
+#the batch funciton
 async def batch(id: str):
-    await asyncio.sleep(30) 
+    #begin the clock for the current id 
+    #use await since reset if recall for same id
+    await asyncio.sleep(BATCH_TIME) 
     
+    #debug log
     print(f"CURRENT MESSAGE BATCH:\n{message_batch_dict[id]}")
-
-    current_message_batch: list = message_batch_dict[id] 
-
-    del state_dict[id]
+    
+    #create batch to send for the particular id
+    message_batch: list = message_batch_dict[id] 
+    
+    #remove the data for the particular id, after batch created
+    del id_task_dict[id]
     del message_batch_dict[id]
 
-    #call the system with await asyncio.to_thread(run_system, mams_args), to create a worker thread for current id to process without stopping program ever
-    await asyncio.to_thread(run_system, current_message_batch, "blooio", id)
+    #call function to process the message_batch by using: await asyncio.to_thread(run_system, mams_args)
+    #to create a worker thread for the current id to process the message without ever stopping the program 
+    await asyncio.to_thread(run_system, message_batch, "test_site", id)
 
-#process post requests sent to the testSite/webhook endpoint
-@app.post("/testSite/webhook")
+#process POST requests sent to the url/testSite/webhook 
+@app.post("/test-site/webhook")
 async def test_site_webhook(request: Request):
-    #use await because the data from request does not come all at once, thus wait for it all to come and while still listing for more post
+    #use await because the data from request does not come all at once
+    #thus wait for it all to come and while still listing for more post
     data: dict = await request.json()
     
 
-    #extract important pieces from the data
+    #extract the data for a particular id
     id: str = data["id"]
+    #extract text and attachments from particular id
     text: str | None = data.get("text")
-    attachments: list = data.get("attachments") or []
- 
-    if(id not in state_dict):
-        #create the list of messages and add the initial message(where a message is text + attachments)
+    attachments: list | None = data.get("attachments") 
+    
+    #new ids
+    if(id not in id_task_dict):
+        #*****CREATE DATA FOR NEW ID*****
+        #for the particular id, add the text and attachments to a list
         message_batch_dict[id] = [text, attachments]
+        
+        #*****BEGIN TASK FOR NEW ID*****
+        #begin task for the current id, and thus start the clock of time BATCH_TIME
+        id_task_dict[id] = asyncio.create_task(batch(id))
 
-        #start the clock for the current id
-        state_dict[id] = asyncio.create_task(batch(id))
+    #ids that are in countdown
     else:
-        #append the new message that came in for user that was in countdown
+        #******APPEND NEW DATA*****
+        #append the new data, of text and attachments, that just came in. 
+        #for a user that had a task running, and thus was counting down from BATCH_TIME
         message_batch_dict[id].append(text)
         message_batch_dict[id].append(attachments)
-
-        #cancel timer for current id
-        state_dict[id].cancel()
-
-        #start timer again for curretn id
-        state_dict[id] = asyncio.create_task(batch(id))
+        
+        #*****RESET TASK******
+        #cancel task
+        id_task_dict[id].cancel()
+        #start task again
+        id_task_dict[id] = asyncio.create_task(batch(id))
 
 if(__name__ == "__main__"):
     uvicorn.run(app, port=8000)

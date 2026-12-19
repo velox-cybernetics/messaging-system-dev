@@ -61,7 +61,7 @@ async def redis_command(command: list[str]) -> str | int | None:
 
 
 #*****REPLIES IN*****
-#receives POST requests from the system with its reply packet, it gets saved then the page gets poked to come take it
+#receives POST requests from send_test_site with recipient and text, it gets saved then the page gets poked to come take it
 async def reply_hook(request: Request):
     #*****CHECKS*****
     #nothing works till these are set on vercel
@@ -73,13 +73,17 @@ async def reply_hook(request: Request):
 
         return JSONResponse({"error": "unauthorized"}, status_code=401)
 
-    packet: dict = await request.json()
+    body: dict = await request.json()
 
-    id: str = str(packet.get("id", ""))
+    #recipient is the pages conversation id, the system hands it back as is
+    id: str = str(body.get("recipient", ""))
 
-    #the id says which page gets it, a packet without one has nowhere to go
+    #the id says which page gets it, a reply without one has nowhere to go
     if(re.fullmatch(ID_PATTERN, id) is None):
-        return JSONResponse({"error": "packet needs the id its message came with"}, status_code=400)
+        return JSONResponse({"error": "reply needs the recipient id its message came with"}, status_code=400)
+
+    #page shape, id picks the page and message becomes the bubble
+    packet: dict[str, str] = {"id": id, "message": str(body.get("text", ""))}
 
 
     #*****SAVE AND POKE*****
@@ -189,7 +193,7 @@ async def stream_hook(id: str):
 
 #*****ROUTES*****
 #hands back a dict or a jsonresponse, so no response model
-app.add_api_route("/api/webhook", reply_hook, methods=["POST"], response_model=None)
+app.add_api_route("/api/webhook/chats/messages", reply_hook, methods=["POST"], response_model=None)
 
 app.add_api_route("/api/stream", stream_hook, methods=["GET"], response_class=EventSourceResponse)
 

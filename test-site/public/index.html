@@ -51,8 +51,7 @@
         <!--*****SETTINGS*****-->
         <section class="panel settings-panel" id="settings-panel" role="tabpanel" hidden>
             <form class="settings-block" id="settings-form">
-                <label class="label" for="webhook-url">Webhook url</label>
-                <p class="hint">Messages get sent here as json, in a POST request</p>
+                <label class="label" for="webhook-url">Send webhook url</label>
 
                 <div class="settings-row">
                     <input class="field" type="url" id="webhook-url" placeholder="https://" spellcheck="false" autocomplete="off">
@@ -63,9 +62,8 @@
             </form>
 
             <div class="settings-block">
-                <p class="label">Reply webhook</p>
-                <p class="hint">Receives POST requests from the system with its reply packets, WEBHOOK_SECRET as the bearer token</p>
-                <p class="reply-url" id="reply-url"></p>
+                <p class="label">Site receive base url</p>
+                <p class="reply-url">https://system-testing-site.vercel.app/api/webhook</p>
             </div>
         </section>
     </main>

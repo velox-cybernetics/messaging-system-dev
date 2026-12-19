@@ -32,7 +32,7 @@ function show_tab(event){
 //this pages conversation id goes up top so it can be found in the system logs
 document.getElementById("conversation-id").textContent = messaging.CONVERSATION_ID;
 
-//saved webhook url back in its box, plus the sites own reply webhook
+//saved webhook url back in its box
 settings.load_settings();
 
 

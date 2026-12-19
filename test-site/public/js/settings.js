@@ -6,8 +6,6 @@ const webhook_input = document.getElementById("webhook-url");
 
 const saved_note = document.getElementById("saved-note");
 
-const reply_url = document.getElementById("reply-url");
-
 
 //*****TIMINGS*****
 //the saved note fades out over this
@@ -15,15 +13,13 @@ const SAVED_FADE_MS = 1600;
 
 
 //*****LOAD AND SAVE*****
-//fills the settings page when it opens, the saved webhook url and the sites own reply webhook
+//fills the settings page when it opens with the saved webhook url
 export function load_settings(){
     const webhook_url = localStorage.getItem(WEBHOOK_URL_KEY);
 
     if(webhook_url !== null){
         webhook_input.value = webhook_url;
     }
-
-    reply_url.textContent = location.origin + "/api/webhook";
 }
 
 //saves the webhook url, the browser already checked it reads like a url
