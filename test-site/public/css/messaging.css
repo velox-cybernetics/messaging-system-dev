@@ -1,0 +1,258 @@
+/*****MESSAGING*****/
+/*conversation id on top, the thread fills the middle, the tray and compose bar sit at the bottom*/
+.messaging-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.conversation {
+    padding: 10px 24px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.conversation-id {
+    margin-left: 8px;
+    color: var(--text);
+    letter-spacing: 0;
+    text-transform: none;
+    user-select: all;
+}
+
+
+/*****THREAD*****/
+.thread {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 18px;
+    min-height: 0;
+    padding: 24px;
+    overflow-y: auto;
+    border-bottom: 1px solid var(--line);
+}
+
+/*empty thread gets a quiet hint in the middle*/
+.thread:empty::before {
+    content: "Send a message, replies show up here";
+    margin: auto;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/*every message and reply slides up into place*/
+.entry {
+    display: flex;
+    flex-direction: column;
+    max-width: 78%;
+    animation: fade-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/*user on the right in solid white, the system on the left in outline*/
+.entry-user {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+
+.entry-system {
+    align-self: flex-start;
+    align-items: flex-start;
+}
+
+.bubble {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.entry-user .bubble {
+    background: var(--white);
+    color: var(--black);
+}
+
+.entry-system .bubble {
+    border: 1px solid var(--line-bright);
+    color: var(--white);
+}
+
+/*fixed height so the thread knows how tall a pic is before it loads*/
+.bubble img {
+    display: block;
+    height: 180px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+/*files that arent pics just show by name*/
+.file-name {
+    padding-left: 8px;
+    border-left: 2px solid currentColor;
+}
+
+/*sending, sent 200, or why it failed*/
+.status {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.status.is-failed {
+    color: var(--white);
+}
+
+
+/*****INFO*****/
+/*everything in the packet besides the message, open by default, click to fold*/
+.info {
+    width: 100%;
+    margin-top: 6px;
+    padding: 2px 0 2px 12px;
+    border-left: 1px solid var(--line-bright);
+    font-size: 12px;
+}
+
+.info summary {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    list-style: none;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.info summary::-webkit-details-marker {
+    display: none;
+}
+
+.info summary:hover {
+    color: var(--white);
+}
+
+/*plus when folded, minus when open*/
+.info summary::before {
+    content: "+ ";
+}
+
+.info[open] summary::before {
+    content: "- ";
+}
+
+/*keys share one column so every value lines up*/
+.info-rows {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+    margin-top: 6px;
+}
+
+.info-key {
+    color: var(--muted);
+}
+
+.info-value {
+    color: var(--text);
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+
+/*****TRAY*****/
+.tray {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 24px 0;
+}
+
+.tray:empty {
+    display: none;
+}
+
+.chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 280px;
+    padding-left: 10px;
+    border: 1px solid var(--line-bright);
+    font-size: 12px;
+    animation: fade-up 0.2s ease both;
+}
+
+.chip-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chip-remove {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.chip-remove:hover {
+    background: var(--white);
+    color: var(--black);
+}
+
+
+/*****COMPOSE*****/
+.compose {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 16px 24px 20px;
+}
+
+/*grows with the text up to a few lines, then scrolls*/
+.compose-text {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+    min-height: 44px;
+    max-height: 180px;
+    padding: 10px 12px;
+    field-sizing: content;
+    resize: none;
+}
+
+
+/*****SMALL SCREENS*****/
+@media (max-width: 600px) {
+    .conversation, .thread {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .entry {
+        max-width: 90%;
+    }
+
+    .tray {
+        padding: 12px 16px 0;
+    }
+
+    .compose {
+        gap: 8px;
+        padding: 12px 16px 16px;
+    }
+
+    .button {
+        padding: 0 12px;
+    }
+}

@@ -1,0 +1,323 @@
+/*****FONTS*****/
+/*0xproto cut down to latin, same files as the velox site*/
+@font-face {
+    font-family: "0xProto";
+    src: url("../fonts/0xproto-regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "0xProto";
+    src: url("../fonts/0xproto-bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+
+/*****COLORS AND TYPE*****/
+:root {
+    /*black and white only, the grays are just dimmer white*/
+    --black: #000000;
+    --white: #ffffff;
+    --text: #d4d4d4;
+    --muted: #7a7a7a;
+    --line: #242424;
+    --line-bright: #4a4a4a;
+
+    --font: "0xProto", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --bar-height: 56px;
+    --page-width: 960px;
+}
+
+
+/*****BASE*****/
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    height: 100%;
+}
+
+/*header on top, the picked page fills the rest*/
+body {
+    display: flex;
+    flex-direction: column;
+    background: var(--black);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/*straight edges everywhere, no browser rounding*/
+button, input, textarea {
+    font: inherit;
+    color: inherit;
+    border-radius: 0;
+}
+
+::selection {
+    background: var(--white);
+    color: var(--black);
+}
+
+:focus-visible {
+    outline: 1px solid var(--white);
+    outline-offset: 2px;
+}
+
+
+/*****HEADER*****/
+.top-bar {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    flex-shrink: 0;
+    height: var(--bar-height);
+    padding: 0 24px;
+    border-bottom: 1px solid var(--line);
+}
+
+.brand {
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.tabs {
+    display: flex;
+    align-self: stretch;
+}
+
+.tab {
+    position: relative;
+    padding: 0 18px;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.tab:hover, .tab.is-active {
+    color: var(--white);
+}
+
+/*white bar under the picked tab, grows out from the left*/
+.tab::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--white);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+}
+
+.tab.is-active::after {
+    transform: scaleX(1);
+}
+
+/*square light, hollow till the reply stream is open*/
+.stream-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.stream-status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border: 1px solid var(--white);
+}
+
+.stream-status.is-live {
+    color: var(--white);
+}
+
+.stream-status.is-live::before {
+    background: var(--white);
+}
+
+
+/*****PAGES*****/
+.pages {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+/*one page at a time in a centered column, the picked one fades up*/
+.panel {
+    flex: 1;
+    min-height: 0;
+    max-width: var(--page-width);
+    margin: 0 auto;
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    animation: fade-up 0.25s ease both;
+}
+
+.panel[hidden] {
+    display: none;
+}
+
+
+/*****BUTTONS AND FIELDS*****/
+.button {
+    flex-shrink: 0;
+    height: 44px;
+    padding: 0 18px;
+    background: none;
+    border: 1px solid var(--line-bright);
+    color: var(--white);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.button:hover {
+    border-color: var(--white);
+}
+
+/*solid white, flips to black on hover*/
+.button-solid {
+    background: var(--white);
+    border-color: var(--white);
+    color: var(--black);
+}
+
+.button-solid:hover {
+    background: var(--black);
+    color: var(--white);
+}
+
+.field {
+    height: 44px;
+    padding: 0 12px;
+    background: var(--black);
+    border: 1px solid var(--line-bright);
+    color: var(--white);
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.field:focus {
+    border-color: var(--white);
+}
+
+.field::placeholder {
+    color: var(--muted);
+}
+
+
+/*****SETTINGS*****/
+.settings-panel {
+    padding: 40px 24px;
+}
+
+.settings-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 640px;
+    margin-bottom: 40px;
+}
+
+.label {
+    color: var(--white);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.hint {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.settings-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+.settings-row .field {
+    flex: 1;
+    min-width: 0;
+}
+
+/*shows for a moment after a save, the js plays the fade*/
+.saved-note {
+    color: var(--muted);
+    font-size: 12px;
+    opacity: 0;
+}
+
+/*the sites own webhook, one click selects all of it for copying*/
+.reply-url {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    color: var(--white);
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+
+/*****MOTION*****/
+@keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+/*people who turn motion off get a still page*/
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+
+/*****SMALL SCREENS*****/
+/*phones lose the name so the tabs and the light still fit*/
+@media (max-width: 600px) {
+    .top-bar {
+        gap: 12px;
+        padding: 0 12px;
+    }
+
+    .brand {
+        display: none;
+    }
+
+    .settings-panel {
+        padding: 28px 16px;
+    }
+}

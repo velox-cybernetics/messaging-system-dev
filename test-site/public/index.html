@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Testing</title>
+    <meta name="theme-color" content="#000000">
+    <meta name="color-scheme" content="dark">
+    <link rel="preload" href="/fonts/0xproto-regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/base.css">
+    <link rel="stylesheet" href="/css/messaging.css">
+    <script type="module" src="/js/main.js"></script>
+</head>
+<body>
+
+
+    <!--*****HEADER*****-->
+    <header class="top-bar">
+        <p class="brand">System Testing</p>
+
+        <nav class="tabs" role="tablist" aria-label="Pages">
+            <button type="button" class="tab is-active" role="tab" aria-selected="true" aria-controls="messaging-panel" data-tab="messaging">Messaging</button>
+            <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="settings-panel" data-tab="settings">Settings</button>
+        </nav>
+
+        <!--goes solid once the reply stream is open-->
+        <p class="stream-status" id="stream-status">Connecting</p>
+    </header>
+
+
+    <main class="pages">
+        <!--*****MESSAGING*****-->
+        <section class="panel messaging-panel" id="messaging-panel" role="tabpanel">
+            <!--new id every page load, so it can be found in the system logs-->
+            <p class="conversation">Conversation <span class="conversation-id" id="conversation-id"></span></p>
+
+            <div class="thread" id="thread"></div>
+
+            <!--picked files wait here till the next send-->
+            <div class="tray" id="tray"></div>
+
+            <form class="compose" id="compose-form">
+                <button type="button" class="button" id="attach-button">Attach</button>
+                <input type="file" id="file-input" multiple hidden>
+                <textarea class="field compose-text" id="compose-text" rows="1" placeholder="Type a message" aria-label="Message"></textarea>
+                <button type="submit" class="button button-solid">Send</button>
+            </form>
+        </section>
+
+
+        <!--*****SETTINGS*****-->
+        <section class="panel settings-panel" id="settings-panel" role="tabpanel" hidden>
+            <form class="settings-block" id="settings-form">
+                <label class="label" for="webhook-url">Webhook url</label>
+                <p class="hint">Messages get sent here as json, in a POST request</p>
+
+                <div class="settings-row">
+                    <input class="field" type="url" id="webhook-url" placeholder="https://" spellcheck="false" autocomplete="off">
+                    <button type="submit" class="button button-solid">Save</button>
+                </div>
+
+                <p class="saved-note" id="saved-note">Saved</p>
+            </form>
+
+            <div class="settings-block">
+                <p class="label">Reply webhook</p>
+                <p class="hint">Receives POST requests from the system with its reply packets, WEBHOOK_SECRET as the bearer token</p>
+                <p class="reply-url" id="reply-url"></p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
