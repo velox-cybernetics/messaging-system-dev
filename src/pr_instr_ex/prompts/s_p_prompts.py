@@ -1,109 +1,9 @@
-#*****ANALYZER INSTRUCTIONS******
-s_p_0_instr: str = f"""
-    Does the current users state, pertain to the particular service of window tint?
-
-    # Belongs Here:
-    - Asking about window tint, whether the business does it, or about its price, its shades, the windows it covers, taking old tint off, the warranty or how long it takes
-    - Answering what the business asked while putting a window tint quote together, like the vehicle, which windows or how dark, since a short reply continues the topic of the last reply from the business
-    - Asking about window tint next to another service, or comparing it with one, since every service asked about gets its own details
-    - Asking about the services or the prices in general without naming one, since then every service is on the table
-
-    # Does Not Belong:
-    - A message only about other services, with nothing about window tint in it or in the topic it continues
-    - Turning window tint down while going on about another service
-"""
-
-s_p_1_instr: str = f""" 
-    Does the current users state pertain to the particular service of vinyl wrap?
-
-    # Belongs Here:
-    - Asking about a vinyl wrap or a color change with vinyl, whether the business does it, or about its price, its colors, its finishes, the warranty or how long it takes
-    - Answering what the business asked while putting a vinyl wrap quote together, like the vehicle, the color it is now or the color they want, since a short reply continues the topic of the last reply from the business
-    - Asking about a vinyl wrap next to another service, or comparing it with one, like a wrap against colored PPF, since every service asked about gets its own details
-    - Asking about the services or the prices in general without naming one, since then every service is on the table
-
-    # Does Not Belong:
-    - A message only about other services, with nothing about a vinyl wrap in it or in the topic it continues
-    - A color change with paint protection film, which is colored PPF and not a vinyl wrap
-    - Turning the vinyl wrap down while going on about another service
-"""
-
-s_p_2_instr: str = """
-    Does the current users state pertain to the particular service of clear paint protection film(PPF)?
-
-    # Belongs Here:
-    - Asking about clear PPF or clear bra, whether the business does it, or about its price, the coverage, the finish, the warranty or how long it takes
-    - PPF or clear bra with no color named counts as clear PPF
-    - Answering what the business asked while putting a clear PPF quote together, like the vehicle, the coverage or the finish, since a short reply continues the topic of the last reply from the business
-    - Asking about clear PPF next to another service, or comparing it with one, since every service asked about gets its own details
-    - Asking about the services or the prices in general without naming one, since then every service is on the table
-
-    # Does Not Belong:
-    - A message only about other services, with nothing about clear PPF in it or in the topic it continues
-    - PPF that changes the color of the vehicle, which is colored PPF
-    - Turning clear PPF down while going on about another service
-"""
-
-s_p_3_instr: str = """
-    Does the current users state pertain to the particular service of colored paint protection film(Color PPF)?
-
-    # Belongs Here:
-    - Asking about colored PPF, or a color change with paint protection film, whether the business does it, or about its price, its colors, its finishes, the warranty or how long it takes
-    - Answering what the business asked while putting a colored PPF quote together, like the vehicle, the color it is now or the color they want, since a short reply continues the topic of the last reply from the business
-    - Asking about colored PPF next to another service, or comparing it with one, like colored PPF against a vinyl wrap, since every service asked about gets its own details
-    - Asking about the services or the prices in general without naming one, since then every service is on the table
-
-    # Does Not Belong:
-    - A message only about other services, with nothing about colored PPF in it or in the topic it continues
-    - PPF or clear bra with no color named, which is clear PPF
-    - Turning colored PPF down while going on about another service
-"""
-
-def s_p_analyzer_instructions() -> dict[str, str]:
-
-    analyzer_instructions: dict[str, str] = {
-            "s_p_0" : s_p_0_instr,
-            "s_p_1" : s_p_1_instr,
-            "s_p_2" : s_p_2_instr,
-            "s_p_3" : s_p_3_instr
-    }
-
-    return analyzer_instructions
+#*****IMPORTS*****
+from src.pr_instr_ex.examples import s_p_exs
 
 
-#*****ANALYZER CRITERIA******
-s_p_0_criteria: dict[str, str] = {
-        "true": "the current message, read with the conversation, asks about window tint, answers what the business asked about window tint, or asks about the services in general without naming one",
-        "false": "the current message is only about other services or the business, or turns window tint down, so nothing about window tint is left to answer"
-} 
-
-s_p_1_criteria: dict[str, str] = {
-        "true": "the current message, read with the conversation, asks about a vinyl wrap, answers what the business asked about a vinyl wrap, or asks about the services in general without naming one",
-        "false": "the current message is only about other services or the business, or turns the vinyl wrap down, so nothing about a vinyl wrap is left to answer"
-} 
-
-s_p_2_criteria: dict[str, str] = {
-        "true": "the current message, read with the conversation, asks about clear PPF, answers what the business asked about clear PPF, or asks about the services in general without naming one",
-        "false": "the current message is only about other services or the business, or turns clear PPF down, so nothing about clear PPF is left to answer"
-}
-
-s_p_3_criteria: dict[str, str] = {
-        "true": "the current message, read with the conversation, asks about colored PPF, answers what the business asked about colored PPF, or asks about the services in general without naming one",
-        "false": "the current message is only about other services or the business, or turns colored PPF down, so nothing about colored PPF is left to answer"
-}
-
-def s_p_analyzer_criteria() -> dict[str, dict[str, str]]:
-    analyzer_criteria: dict[str, dict[str, str]] = {
-            "s_p_0": s_p_0_criteria,
-            "s_p_1": s_p_1_criteria,
-            "s_p_2": s_p_2_criteria,
-            "s_p_3": s_p_3_criteria
-    }
-
-    return analyzer_criteria
-
-
-#*******SYSTEM PROMPTS********
+#*****MAIN PROMPTS*****
+#writes the reply from the details the analyzer picked
 s_p_generator_prompt: str = f"""
     # Instructions
     You text customers for the business, a car customization shop, and this reply goes to a customer asking about one of its services or what it costs. Write the next reply to the current message from the customer, using only the details you are given, so every number and fact that goes out is right.
@@ -159,9 +59,16 @@ s_p_generator_prompt: str = f"""
 
     # Output
     - Output only the reply, the exact text that goes to the customer, never a note on the rules, the details or your thinking, and never quotes around it
-    """
+
+    # Examples
+    - These show the tone only, what the reply says always comes from DETAILS and the rules above
+    {s_p_exs.s_p_generator_examples}
+"""
+
+#the generator prompt with how to fix a flagged reply on top
 s_p_regenerator_prompt: str = f"""
     {s_p_generator_prompt}
+
     # Regeneration
     - You are fixing a reply, not writing a new one. RESPONSE_THAT_WAS_FLAGGED is the reply already written from this same DETAILS and STATE, and the check run on every reply before it goes out caught it breaking the rules in REASON_VIOLATED
     - Everything REASON_VIOLATED does not name already passed that check, so it stays as it is, since writing the whole reply over only gives a second chance to get a price or a detail wrong
@@ -180,17 +87,13 @@ s_p_regenerator_prompt: str = f"""
 
     # Output
     - Output only the fixed reply, the exact text that goes to the customer, never a note on what you fixed or why, never a mention that it was flagged, and never quotes around it
-    """
-def s_p_generator_prompts() -> dict[str, str]:
-    prompts: dict[str, str] = {
-            "s_p_generator_system_prompt": s_p_generator_prompt, 
-            "s_p_regenerator_system_prompt": s_p_regenerator_prompt
-    }
 
-    return prompts 
+    # Examples
+    {s_p_exs.s_p_regenerator_examples}
+"""
 
 
-#******ENFORCER QUESTIONS******
-s_p_enforcer_questions: list[str] = ["Is the current reply REPEATING a question exactly?", "Does the current reply leak reasoning?", "Does the current reply sound like an LLM over agreeing?"]
-
+#*****SYSTEM PROMPTS*****
+#the names the s_p branch looks each prompt up by
+s_p_gen_prompts: dict[str, str] = {"s_p_generator_system_prompt": s_p_generator_prompt, "s_p_regenerator_system_prompt": s_p_regenerator_prompt}
 

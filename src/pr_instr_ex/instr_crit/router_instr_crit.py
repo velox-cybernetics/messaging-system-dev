@@ -1,5 +1,9 @@
+#*****IMPORTS*****
 from business_information import business_info
+from src.pr_instr_ex.examples.router_exs import routing_examples
 
+
+#*****BRANCH CRITERIA*****
 s_p_criteria: str = """
     Service and pricing: is the customer asking about an FSA service for a job within its standards, or what it costs?
 
@@ -146,27 +150,15 @@ c_o_criteria: str = """
     - Saying they already called and nobody picked up or called back is escalation (e)
 """
 
-def router_criteria() -> dict[str, str]: 
 
-    criteria: dict[str, str] = {
-            "s_p" : s_p_criteria, 
-            "b_o" : b_o_criteria,
-            "d" : d_criteria,
-            "n_i" : n_i_criteria,
-            "b" : b_criteria,
-            "g_t" : g_t_criteria,
-            "c_s" : c_s_criteria,
-            "e" : e_criteria,
-            "c_o" : c_o_criteria
-    }
+#*****ROUTER CRITERIA*****
+#branch code to its criteria, core hands this to the router
+router_criteria: dict[str, str] = {"s_p": s_p_criteria, "b_o": b_o_criteria, "d": d_criteria, "n_i": n_i_criteria, "b": b_criteria, "g_t": g_t_criteria, "c_s": c_s_criteria, "e": e_criteria, "c_o": c_o_criteria}
 
-    return criteria
 
-def router_instructions() -> str:
-
-    return f"""
-    
-    # Instructions 
+#*****ROUTER INSTRUCTIONS*****
+router_instructions: str = f"""
+    # Instructions
     Which branch does the current message from the customer belong to? Read the state, then pick the one branch whose criteria fits the current message best. The criteria for each branch say what belongs in it and what goes elsewhere, so follow those first, and only when the message still fits more than one branch use the order in how to route.
 
     # The business
@@ -191,4 +183,6 @@ def router_instructions() -> str:
     - Not interested (n_i), deciding (d) and general text (g_t) only fit when nothing in the message is left for the business to answer
     - Media goes with the topic of their text and the conversation, and media with no text goes with the topic of the last reply from the business
 
-    """
+    # Examples
+    {routing_examples()}
+"""
