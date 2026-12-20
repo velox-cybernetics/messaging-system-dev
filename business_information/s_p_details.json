@@ -1,0 +1,89 @@
+{
+    "s_p_0": {
+        "service_name": "window tint",
+        "description": "tint film put on the windows to cut heat, glare and uv, and add privacy",
+        "material": "material used is deltex films nano ceramic",
+        "window_tint_tiers": {
+            "base" : {
+                "price": "$299",
+                "covers": "all the side windows and the rear window"
+            }
+        },
+        "add_ons": {
+            "windshield": {
+                "price": "$199",
+                "covers": "the front windshield"
+            },
+            "tint_removal": {
+                "price": "$99",
+                "covers": "taking the old tint off before the new tint goes on, or on its own"
+            }
+        },
+        "options": "shades of 5%, 20%, 35%, 50% and 70%, the lower the number the darker it is, the shade does not change the price",
+        "included": "cleaning and prepping the glass before the film goes on",
+        "warranty": "lifetime warranty on the install, covers peeling, bubbling and fading",
+        "turnaround_time": "about 2 to 4 hours"
+    },
+    "s_p_1": {
+        "service_name": "vinyl wrap",
+        "description": "a single color vinyl film over the painted body of the vehicle that changes its color and look, and protects the paint under it",
+        "vinyl_wrap_tiers": {
+            "car" : {
+                "price": "$2999",
+                "covers": "a full wrap on a coupe or sedan"
+            },
+            "suv_truck" : {
+                "price": "$3499",
+                "covers": "a full wrap on an suv or truck"
+            }
+        },
+        "options": "any single color in a gloss, satin or matte finish, the color and the finish do not change the price",
+        "included": "washing and prepping the vehicle before the wrap goes on",
+        "warranty": "1 year warranty on the install, covers peeling, lifting and bubbling",
+        "turnaround_time": "about 3 to 5 days"
+    },
+    "s_p_2": {
+        "service_name": "clear paint protection film(PPF)",
+        "description": "a clear self healing film over the paint that protects it from rock chips, scratches and stains, while keeping the look of the paint",
+        "clear_ppf_tiers": {
+            "impact_spots" : {
+                "price": "$499",
+                "covers": "the spots that get hit the most, the door edges, the door cups and the rocker panels"
+            },
+            "windshield" : {
+                "price": "$599",
+                "covers": "the front windshield"
+            },
+            "full_front" : {
+                "price": "$1999",
+                "covers": "the full front bumper, the full hood, the full front fenders, the mirrors and the headlights"
+            },
+            "full_body" : {
+                "price": "$5999",
+                "covers": "every painted panel on the outside of the vehicle"
+            }
+        },
+        "options": "a gloss finish that keeps the paint looking as is, or a matte finish that gives it a matte look, the finish does not change the price",
+        "included": "washing and prepping the paint before the film goes on",
+        "warranty": "10 year warranty on the film, covers yellowing, cracking, peeling and bubbling",
+        "turnaround_time": "about 1 day for the impact spots, the windshield or the full front, and about 3 to 5 days for the full body"
+    },
+    "s_p_3": {
+        "service_name": "colored paint protection film(Color PPF)",
+        "description": "a single color self healing film over the whole painted body that changes its color like a wrap, while protecting the paint like clear PPF",
+        "color_ppf_tiers": {
+            "car" : {
+                "price": "$6999",
+                "covers": "the full body on a coupe or sedan"
+            },
+            "suv_truck" : {
+                "price": "$7999",
+                "covers": "the full body on an suv or truck"
+            }
+        },
+        "options": "any single color the film comes in, in a gloss, satin or matte finish, the color and the finish do not change the price",
+        "included": "washing and prepping the paint before the film goes on",
+        "warranty": "10 year warranty on the film, covers yellowing, cracking, peeling and bubbling",
+        "turnaround_time": "about 4 to 6 days"
+    }
+}

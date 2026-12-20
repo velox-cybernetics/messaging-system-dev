@@ -3,8 +3,9 @@
 
 .venv
 
+.DS_Store
 */.vercel
-*/__pycache__/
+*/__pycache__
 
 
 

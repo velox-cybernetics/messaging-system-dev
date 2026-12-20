@@ -192,4 +192,3 @@ def router_instructions() -> str:
     - Media goes with the topic of their text and the conversation, and media with no text goes with the topic of the last reply from the business
 
     """
-
