@@ -1,5 +1,5 @@
 #*****ROUTER EXAMPLES*****
-#about two per branch, states cut down to just the messages since thats what jev routes on
+
 def routing_examples() -> str:
     return """
     Ex 1:

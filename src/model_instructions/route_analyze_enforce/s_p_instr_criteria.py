@@ -1,6 +1,5 @@
 #*****IMPORTS*****
-from src.pr_instr_ex.examples import s_p_exs
-
+from src.model_instructions.all_examples import s_p_exs
 
 #*****ANALYZER INSTRUCTIONS*****
 #window tint
@@ -48,50 +47,74 @@ s_p_3_instr: str = """
     - Asking about the services or the prices in general without naming one, since then every service is on the table
 """
 
-#service code to its question, the analyzer asks jev all four in one go
-s_p_analyzer_instructions: dict[str, str] = {"s_p_0": s_p_0_instr, "s_p_1": s_p_1_instr, "s_p_2": s_p_2_instr, "s_p_3": s_p_3_instr}
+#INSTRUCTIONS FOR ANALYZER
+s_p_analyzer_instructions: dict[str, str] = {
+        "s_p_0": s_p_0_instr, 
+        "s_p_1": s_p_1_instr, 
+        "s_p_2": s_p_2_instr, 
+        "s_p_3": s_p_3_instr
+}
 
 
 #*****ANALYZER CRITERIA*****
 #window tint
-s_p_0_criteria: dict[str, str] = {"true": f"""
-    The current message, read with the conversation, asks about window tint, answers what the business asked about window tint, or asks about the services in general without naming one
+s_p_0_criteria: dict[str, str] = {
+        "true": f"""
 
-    # Examples
-    {s_p_exs.s_p_analyzer_criteria_examples(0)}
-"""}
+        The current message, read with the conversation, asks about window tint, answers what the business asked about window tint, or asks about the services in general without naming one
+
+        # Examples
+        {s_p_exs.s_p_analyzer_criteria_examples(0)}
+        """
+}
 
 #vinyl wrap
-s_p_1_criteria: dict[str, str] = {"true": f"""
-    The current message, read with the conversation, asks about a vinyl wrap, answers what the business asked about a vinyl wrap, or asks about the services in general without naming one
+s_p_1_criteria: dict[str, str] = {
+        "true": f"""
 
-    # Examples
-    {s_p_exs.s_p_analyzer_criteria_examples(1)}
-"""}
+        The current message, read with the conversation, asks about a vinyl wrap, answers what the business asked about a vinyl wrap, or asks about the services in general without naming one
+
+        # Examples
+        {s_p_exs.s_p_analyzer_criteria_examples(1)}
+        """
+}
 
 #clear ppf
-s_p_2_criteria: dict[str, str] = {"true": f"""
-    The current message, read with the conversation, asks about clear PPF, answers what the business asked about clear PPF, or asks about the services in general without naming one
+s_p_2_criteria: dict[str, str] = {
+        "true": f"""
 
-    # Examples
-    {s_p_exs.s_p_analyzer_criteria_examples(2)}
-"""}
+        The current message, read with the conversation, asks about clear PPF, answers what the business asked about clear PPF, or asks about the services in general without naming one
+
+        # Examples
+        {s_p_exs.s_p_analyzer_criteria_examples(2)}
+        """
+}
 
 #colored ppf
-s_p_3_criteria: dict[str, str] = {"true": f"""
-    The current message, read with the conversation, asks about colored PPF, answers what the business asked about colored PPF, or asks about the services in general without naming one
+s_p_3_criteria: dict[str, str] = {
+        "true": f"""
 
-    # Examples
-    {s_p_exs.s_p_analyzer_criteria_examples(3)}
-"""}
+        The current message, read with the conversation, asks about colored PPF, answers what the business asked about colored PPF, or asks about the services in general without naming one
 
-#service code to its criteria, same codes as the questions above
-s_p_analyzer_criteria: dict[str, dict[str, str]] = {"s_p_0": s_p_0_criteria, "s_p_1": s_p_1_criteria, "s_p_2": s_p_2_criteria, "s_p_3": s_p_3_criteria}
+        # Examples
+        {s_p_exs.s_p_analyzer_criteria_examples(3)}
+        """
+}
+
+#CRITERIA FOR ANALYZER
+s_p_analyzer_criteria: dict[str, dict[str, str]] = {
+        "s_p_0": s_p_0_criteria, 
+        "s_p_1": s_p_1_criteria, 
+        "s_p_2": s_p_2_criteria, 
+        "s_p_3": s_p_3_criteria
+}
+
 
 
 #*****ENFORCER INSTRUCTIONS*****
 #the reply asking a question the business already asked
 s_p_enforcer_instr_0: str = f"""
+
     Is the current reply REPEATING a question exactly?
 
     # Examples
@@ -100,3 +123,5 @@ s_p_enforcer_instr_0: str = f"""
 
 #every rule the reply gets checked against before it goes out
 s_p_enforcer_instructions: list[str] = [s_p_enforcer_instr_0]
+
+

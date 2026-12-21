@@ -1,9 +1,40 @@
 #*****IMPORTS*****
 from business_information import business_info
-from src.pr_instr_ex.examples.router_exs import routing_examples
+from src.model_instructions.all_examples.router_exs import routing_examples
 
 
-#*****BRANCH CRITERIA*****
+#*****ROUTER INSTRUCTIONS*****
+router_instructions: str = f"""
+    # Instructions
+    Which branch does the current message from the customer belong to? Read the state, then pick the one branch whose criteria fits the current message best. The criteria for each branch say what belongs in it and what goes elsewhere, so follow those first, and only when the message still fits more than one branch use the order in how to route.
+
+    # The business
+    - General business info: {business_info.general_business_info}
+    - The FSA and NON-FSA services of the business are below, they decide between service and pricing (s_p), booking (b) and custom services (c_s)
+    {business_info.fsa_services_note}
+    {business_info.non_fsa_services_note}
+
+    # How to read state
+    - current_date_time is the local date and time of the business right now, use it to read words like today, tomorrow or this weekend
+    - current_user_message is what the customer just sent and the only message being routed, user_text is their text and user_media is any photos, videos, shared posts or ads that came with it
+    - Each media element has a media_description written by a model that only saw the media, never the conversation, so it says what the media shows and never what the customer wants, and a post_description, when there, is the caption of a post or ad they shared or replied to
+    - message_history is the conversation so far, oldest to newest, user_message_N is what the customer sent and system_response_N is what the business replied, the highest N is the latest, and previous_conversation_summary, when there, is a summary of the earlier conversation
+    - An empty message_history means this is the first message of the conversation
+    - Read message_history first, then read the current message in light of it, a short reply like a yes, a no, a pick or a few words answers the last reply from the business and continues its topic
+    - Customers text fast, so typos, slang and missing punctuation are normal, read every word as what they meant and route it the same as if it was typed clean
+
+    # How to route
+    - Route what the current message asks for, message_history is only there to understand it, never route an older message that was already answered
+    - When the message fits more than one branch, the earliest in this order wins: contact owner (c_o), escalation (e), custom services (c_s), booking (b), service and pricing (s_p), business operations (b_o), not interested (n_i), deciding (d), general text (g_t)
+    - The first three need a person, so any part of the message that needs one decides the branch
+    - Not interested (n_i), deciding (d) and general text (g_t) only fit when nothing in the message is left for the business to answer
+    - Media goes with the topic of their text and the conversation, and media with no text goes with the topic of the last reply from the business
+
+    # Examples
+    {routing_examples()}
+"""
+
+#*****ROUTER BRANCH CRITERIA*****
 s_p_criteria: str = """
     Service and pricing: is the customer asking about an FSA service for a job within its standards, or what it costs?
 
@@ -151,38 +182,20 @@ c_o_criteria: str = """
 """
 
 
-#*****ROUTER CRITERIA*****
-#branch code to its criteria, core hands this to the router
-router_criteria: dict[str, str] = {"s_p": s_p_criteria, "b_o": b_o_criteria, "d": d_criteria, "n_i": n_i_criteria, "b": b_criteria, "g_t": g_t_criteria, "c_s": c_s_criteria, "e": e_criteria, "c_o": c_o_criteria}
+#CRITERIA FOR ROUTER 
+router_criteria: dict[str, str] = {
+        "s_p": s_p_criteria, 
+        "b_o": b_o_criteria, 
+        "d": d_criteria,
+        "n_i": n_i_criteria, 
+        "b": b_criteria, 
+        "g_t": g_t_criteria, 
+        "c_s": c_s_criteria, 
+        "e": e_criteria, 
+        "c_o": c_o_criteria
+}
 
 
-#*****ROUTER INSTRUCTIONS*****
-router_instructions: str = f"""
-    # Instructions
-    Which branch does the current message from the customer belong to? Read the state, then pick the one branch whose criteria fits the current message best. The criteria for each branch say what belongs in it and what goes elsewhere, so follow those first, and only when the message still fits more than one branch use the order in how to route.
 
-    # The business
-    - General business info: {business_info.general_business_info}
-    - The FSA and NON-FSA services of the business are below, they decide between service and pricing (s_p), booking (b) and custom services (c_s)
-    {business_info.fsa_services_note}
-    {business_info.non_fsa_services_note}
 
-    # How to read state
-    - current_date_time is the local date and time of the business right now, use it to read words like today, tomorrow or this weekend
-    - current_user_message is what the customer just sent and the only message being routed, user_text is their text and user_media is any photos, videos, shared posts or ads that came with it
-    - Each media element has a media_description written by a model that only saw the media, never the conversation, so it says what the media shows and never what the customer wants, and a post_description, when there, is the caption of a post or ad they shared or replied to
-    - message_history is the conversation so far, oldest to newest, user_message_N is what the customer sent and system_response_N is what the business replied, the highest N is the latest, and previous_conversation_summary, when there, is a summary of the earlier conversation
-    - An empty message_history means this is the first message of the conversation
-    - Read message_history first, then read the current message in light of it, a short reply like a yes, a no, a pick or a few words answers the last reply from the business and continues its topic
-    - Customers text fast, so typos, slang and missing punctuation are normal, read every word as what they meant and route it the same as if it was typed clean
 
-    # How to route
-    - Route what the current message asks for, message_history is only there to understand it, never route an older message that was already answered
-    - When the message fits more than one branch, the earliest in this order wins: contact owner (c_o), escalation (e), custom services (c_s), booking (b), service and pricing (s_p), business operations (b_o), not interested (n_i), deciding (d), general text (g_t)
-    - The first three need a person, so any part of the message that needs one decides the branch
-    - Not interested (n_i), deciding (d) and general text (g_t) only fit when nothing in the message is left for the business to answer
-    - Media goes with the topic of their text and the conversation, and media with no text goes with the topic of the last reply from the business
-
-    # Examples
-    {routing_examples()}
-"""

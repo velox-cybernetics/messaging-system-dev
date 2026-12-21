@@ -1,4 +1,5 @@
 #*****ANALYZER EXAMPLES*****
+
 #window tint, s_p_0
 s_p_0_analyzer_examples: str = """
     Ex 1:
@@ -251,7 +252,7 @@ s_p_generator_examples: str = """
 
     Ex 5:
     State = {"current_user_message": {"user_text": "sweet, can I do matte?"}, "message_history": {"user_message_0": "how much to wrap my 2022 tacoma?", "system_response_0": "A full wrap on the Tacoma is $3499, and you can go any single color in gloss, satin or matte. Want to get it on the schedule?"}}
-    Reply = "Yep, matte works, same price 👍"
+    Reply = "Yep, matte works, same price"
 
     Ex 6:
     State = {"current_user_message": {"user_text": "thats kinda steep, can you do 250?"}, "message_history": {"user_message_0": "how much to tint my 2020 civic?", "system_response_0": "Tint on the Civic is $299 for all the side windows and the back glass. Want to get it on the schedule?"}}
@@ -342,9 +343,9 @@ s_p_regenerator_examples: str = """
 
     Ex 9:
     State = {"current_user_message": {"user_text": "is 5% the darkest?"}, "message_history": {"user_message_0": "how much to tint my 2020 civic?", "system_response_0": "Tint on the Civic is $299 for all the side windows and the back glass. Want to get it on the schedule?"}}
-    RESPONSE_THAT_WAS_FLAGGED = "Yep, 5% is the darkest we do 👍 Want to get it on the schedule?"
+    RESPONSE_THAT_WAS_FLAGGED = "Yep, 5% is the darkest we do  Want to get it on the schedule?"
     REASON_VIOLATED = "Is the current reply REPEATING a question exactly?"
-    Fixed = "Yep, 5% is the darkest we do 👍"
+    Fixed = "Yep, 5% is the darkest we do "
     Why: the question comes out, the emoji and every other word stay as written
 
     Ex 10:
@@ -432,3 +433,6 @@ def s_p_enforcer_examples(n: int) -> str:
         return s_p_0_enforcer_examples
     else:
         return ""
+
+
+
