@@ -114,7 +114,6 @@ s_p_analyzer_criteria: dict[str, dict[str, str]] = {
 #*****ENFORCER INSTRUCTIONS*****
 #the reply asking a question the business already asked
 s_p_enforcer_instr_0: str = f"""
-
     Is the current reply REPEATING a question exactly?
 
     # Examples

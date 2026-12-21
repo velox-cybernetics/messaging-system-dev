@@ -3,6 +3,7 @@
         "service_name": "window tint",
         "description": "tint film put on the windows to cut heat, glare and uv, and add privacy",
         "material": "material used is deltex films nano ceramic",
+        "brand": "use the brand deltex films",
         "window_tint_tiers": {
             "base" : {
                 "price": "$299",
