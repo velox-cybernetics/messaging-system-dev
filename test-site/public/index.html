@@ -9,6 +9,7 @@
     <link rel="preload" href="/fonts/0xproto-regular.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/messaging.css">
+    <link rel="stylesheet" href="/css/examples.css">
     <script type="module" src="/js/main.js"></script>
 </head>
 <body>
@@ -32,7 +33,19 @@
         <!--*****MESSAGING*****-->
         <section class="panel messaging-panel" id="messaging-panel" role="tabpanel">
             <!--new id every page load, so it can be found in the system logs-->
-            <p class="conversation">Conversation <span class="conversation-id" id="conversation-id"></span></p>
+            <div class="conversation">
+                <p>Conversation <span class="conversation-id" id="conversation-id"></span></p>
+
+                <p class="conversation-note" id="conversation-note" role="status"></p>
+
+                <button type="button" class="icon-button" id="example-button" title="Create example" aria-label="Create example" aria-pressed="false">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2H3v12h10V6M12 1v6M9 4h6M5.5 8h5M5.5 11h5"/></svg>
+                </button>
+
+                <button type="button" class="icon-button" id="reset-button" title="Reset conversation" aria-label="Reset conversation">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6L13 6M13 2.5V6H9.5"/></svg>
+                </button>
+            </div>
 
             <div class="thread" id="thread"></div>
 
@@ -67,5 +80,50 @@
             </div>
         </section>
     </main>
+
+
+    <!--*****CREATE EXAMPLE*****-->
+    <!--opens once a response is picked, the text at the bottom shows when every field is filled-->
+    <dialog class="example-box" id="example-box" aria-labelledby="example-title">
+        <div class="example-top">
+            <p class="label" id="example-title">Create example</p>
+            <button type="button" class="icon-button" id="example-close" title="Close" aria-label="Close">×</button>
+        </div>
+
+        <label class="label" for="example-type">Type</label>
+        <select class="field" id="example-type">
+            <option value="route">Route</option>
+            <option value="response">Response</option>
+        </select>
+
+        <div class="example-fields" id="route-fields">
+            <label class="label" for="route-code">Correct route</label>
+            <select class="field" id="route-code">
+                <option value="">Pick a route</option>
+                <option value="s_p">s_p, service and pricing</option>
+                <option value="b_o">b_o, business operations</option>
+                <option value="b">b, booking</option>
+                <option value="c_s">c_s, custom services</option>
+                <option value="d">d, deciding</option>
+                <option value="n_i">n_i, not interested</option>
+                <option value="g_t">g_t, general text</option>
+                <option value="e">e, escalation</option>
+                <option value="c_o">c_o, contact owner</option>
+            </select>
+
+            <label class="label" for="route-reason">Reason</label>
+            <input class="field" type="text" id="route-reason" placeholder="Why this route" autocomplete="off">
+        </div>
+
+        <div class="example-fields" id="response-fields" hidden>
+            <label class="label" for="example-reply">Reply</label>
+            <textarea class="field example-reply" id="example-reply" rows="3" placeholder="What the reply should have been"></textarea>
+        </div>
+
+        <div class="example-fields" id="example-output" hidden>
+            <pre class="example-text" id="example-text"></pre>
+            <button type="button" class="button button-solid" id="example-copy">Copy</button>
+        </div>
+    </dialog>
 </body>
 </html>

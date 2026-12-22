@@ -1,4 +1,5 @@
 //*****IMPORTS*****
+import * as examples from "./examples.js";
 import * as messaging from "./messaging.js";
 import * as settings from "./settings.js";
 
@@ -52,6 +53,24 @@ document.getElementById("compose-text").addEventListener("keydown", messaging.se
 document.getElementById("compose-form").addEventListener("submit", messaging.send_message);
 
 document.getElementById("settings-form").addEventListener("submit", settings.save_settings);
+
+
+//*****RESET AND EXAMPLES*****
+//picking stops first, theres nothing left to pick after a reset
+document.getElementById("reset-button").addEventListener("click", examples.stop_picking);
+
+document.getElementById("reset-button").addEventListener("click", messaging.reset_conversation);
+
+document.getElementById("example-button").addEventListener("click", examples.toggle_picking);
+
+document.getElementById("thread").addEventListener("click", examples.pick_response);
+
+//typing or picking anything in the box redraws the example
+document.getElementById("example-box").addEventListener("input", examples.show_example);
+
+document.getElementById("example-copy").addEventListener("click", examples.copy_example);
+
+document.getElementById("example-close").addEventListener("click", examples.close_box);
 
 
 //*****REPLY STREAM*****

@@ -1,0 +1,88 @@
+/*****PICKING*****/
+/*while picking, responses light up under the mouse and everything else dims*/
+.thread.is-picking .entry-user {
+    opacity: 0.35;
+}
+
+.thread.is-picking .entry-system {
+    cursor: pointer;
+}
+
+.thread.is-picking .entry-system .bubble {
+    border-style: dashed;
+    border-color: var(--white);
+}
+
+.thread.is-picking .entry-system:hover .bubble {
+    background: var(--white);
+    color: var(--black);
+}
+
+
+/*****BOX*****/
+.example-box {
+    width: min(640px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    margin: auto;
+    padding: 16px 24px 24px;
+    background: var(--black);
+    border: 1px solid var(--line-bright);
+    color: var(--text);
+    overflow-y: auto;
+}
+
+.example-box::backdrop {
+    background: rgb(0 0 0 / 0.7);
+}
+
+.example-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+
+/*****FIELDS*****/
+.example-box .field {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+}
+
+.example-fields {
+    margin-top: 16px;
+}
+
+.example-fields .field + .label {
+    display: block;
+    margin-top: 16px;
+}
+
+.example-box select {
+    font: inherit;
+    border-radius: 0;
+}
+
+.example-box .example-reply {
+    height: auto;
+    padding: 10px 12px;
+    resize: vertical;
+}
+
+
+/*****OUTPUT*****/
+/*one click selects all of it, in case the copy button cant*/
+.example-text {
+    max-height: 260px;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    color: var(--white);
+    font: inherit;
+    font-size: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow-y: auto;
+    user-select: all;
+}

@@ -17,6 +17,8 @@ b_o_generator_prompt: str = f"""
     # How to Read STATE
     {shared.how_to_read_state}
 
+    {shared.greeting}
+
     # General Information
     {shared.general_business_info}
 

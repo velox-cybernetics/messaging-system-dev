@@ -28,19 +28,22 @@ def run_system(messaging_batch: list, channel: str, id: str) -> None:
     #route result to branch and send reply
     route_result: str = route_results[0]
     if(route_result == "s_p"):
-        system_reply: str = ms.s_p_branch.services_prices_branch(state, s_p_instr_criteria.s_p_analyzer_instructions, 
+        system_reply: str = ms.s_p_branch.services_prices_branch(id, state, s_p_instr_criteria.s_p_analyzer_instructions, 
                                                                  s_p_instr_criteria.s_p_analyzer_criteria,s_p_prompts.s_p_gen_prompts,
                                                                  s_p_instr_criteria.s_p_enforcer_instructions, S_P_DETAILS_PATH) 
-         
-        ms.send_test_site(id, system_reply)
+        ms.send_reply(system_reply, id, channel) 
         print(f"SYSTEM_SENT:\n{system_reply}")
 
     elif(route_result == "b_o"):
         system_reply: str = ms.b_o_branch.business_operations_branch(state, b_o_prompts.b_o_generator_prompt, B_O_DETAILS_PATH) 
 
-        ms.send_test_site(id, system_reply)
+        ms.send_reply(system_reply, id, channel) 
         print(f"SYSTEM_SENT:\n{system_reply}")
 
     elif(route_result == "c_s"):
-        pass
+        ms.send_reply("c_s not supported yet", id, channel)
+
+
+
+
 

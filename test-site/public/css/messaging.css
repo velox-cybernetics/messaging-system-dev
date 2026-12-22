@@ -6,7 +6,10 @@
 }
 
 .conversation {
-    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 24px;
     border-bottom: 1px solid var(--line);
     color: var(--muted);
     font-size: 11px;
@@ -19,7 +22,42 @@
     color: var(--text);
     letter-spacing: 0;
     text-transform: none;
+    overflow-wrap: anywhere;
     user-select: all;
+}
+
+/*pushes the icons to the right, says what the last click did*/
+.conversation-note {
+    margin-left: auto;
+    text-align: right;
+}
+
+.icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    background: none;
+    border: 1px solid transparent;
+    color: var(--muted);
+    font-size: 16px;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.icon-button:hover, .icon-button.is-active {
+    border-color: var(--line-bright);
+    color: var(--white);
+}
+
+.icon-button svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.3;
 }
 
 

@@ -28,3 +28,11 @@ general_business_info: str = f"""
     - Services the business does: {business_info.fsa_services_list}
     - Custom jobs the business also does, quoted and booked by a person at the business: {business_info.non_fsa_services_list}
 """
+
+greeting: str = """
+    
+    # Greetings 
+    - Always include a time of the day greeting for either NEW customers, meaning messages history is empty 
+    - OR a customer who is reintroducing themselves 
+    - NEVER EVER, repeat greetings, EVER. It should always be added NATURALLY, and look at the current state before decide this 
+"""

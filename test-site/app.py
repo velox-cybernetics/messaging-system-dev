@@ -1,4 +1,5 @@
 #*****IMPORTS*****
+import asyncio
 import base64
 import json
 import os
@@ -24,6 +25,14 @@ WEBHOOK_SECRET: str = os.getenv("WEBHOOK_SECRET") or ""
 #the page makes ids like test_ plus hex, the id lands in an upstash url so nothing else gets through
 ID_PATTERN: str = r"[A-Za-z0-9_-]{1,64}"
 
+#exactly what the page makes, the site is public so reset and reading can only ever touch test ids
+TEST_ID_PATTERN: str = r"test_[0-9a-f]{32}"
+
+
+#*****ID KEYS*****
+#every redis key kept for an id, the id goes on the end, saved_replies_ is the sites own and the rest are the systems
+ID_KEYS: list[str] = ["user_message_", "system_response_", "previous_conversation_summary_", "pending_state_", "pending_pics_", "restricted_", "checker_restricted_", "saved_replies_"]
+
 
 #*****FILES*****
 #vercel turns away bodies over 4.5mb, so files stop at 4mb to stay clear of it
@@ -48,7 +57,7 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 #*****REDIS*****
 #runs one redis command over the upstash rest api and hands back its result
-async def redis_command(command: list[str]) -> str | int | None:
+async def redis_command(command: list[str]) -> str | int | list[str] | None:
     headers: dict[str, str] = {"Authorization": f"Bearer {REDIS_TOKEN}"}
 
     async with httpx.AsyncClient(timeout=10) as client:
@@ -191,6 +200,45 @@ async def stream_hook(id: str):
                 pass
 
 
+#*****RESET*****
+#receives POST requests from the reset icon, wipes everything redis has on the id
+async def reset_hook(id: str):
+    if(REDIS_URL == "" or REDIS_TOKEN == ""):
+        return JSONResponse({"error": "UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN isn't set on the site."}, status_code=503)
+
+    if(re.fullmatch(TEST_ID_PATTERN, id) is None):
+        return JSONResponse({"error": "only test ids can be reset"}, status_code=400)
+
+    #imported here since it logs into redis on import, up top it would crash the site when the login isnt set
+    from messaging_system._includes.log_tools import reddis_log
+
+    for id_key in ID_KEYS:
+        await asyncio.to_thread(reddis_log.delete_value, f"{id_key}{id}")
+
+    print(f"RESET: cleared everything for {id}")
+
+    return {"status": "ok"}
+
+
+#*****USER MESSAGES*****
+#hands the page every message batch the system logged for the id, oldest first, examples build their state from it
+async def user_messages_hook(id: str):
+    if(REDIS_URL == "" or REDIS_TOKEN == ""):
+        return JSONResponse({"error": "UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN isn't set on the site."}, status_code=503)
+
+    if(re.fullmatch(TEST_ID_PATTERN, id) is None):
+        return JSONResponse({"error": "only test ids can be read"}, status_code=400)
+
+    saved_messages: list[str] = await redis_command(["LRANGE", f"user_message_{id}", "0", "-1"])
+
+    user_messages: list[dict] = []
+
+    for saved_message in saved_messages:
+        user_messages.append(json.loads(saved_message))
+
+    return {"user_messages": user_messages}
+
+
 #*****ROUTES*****
 #hands back a dict or a jsonresponse, so no response model
 app.add_api_route("/api/webhook/chats/messages", reply_hook, methods=["POST"], response_model=None)
@@ -200,3 +248,7 @@ app.add_api_route("/api/stream", stream_hook, methods=["GET"], response_class=Ev
 app.add_api_route("/api/file", file_upload_hook, methods=["POST"], response_model=None)
 
 app.add_api_route("/api/file/{file_key}", file_hook, methods=["GET"], response_model=None)
+
+app.add_api_route("/api/reset", reset_hook, methods=["POST"], response_model=None)
+
+app.add_api_route("/api/user_messages", user_messages_hook, methods=["GET"], response_model=None)

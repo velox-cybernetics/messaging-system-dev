@@ -20,6 +20,8 @@ const file_input = document.getElementById("file-input");
 
 const stream_status = document.getElementById("stream-status");
 
+const conversation_note = document.getElementById("conversation-note");
+
 
 //*****STATE*****
 //files picked for the next message
@@ -29,6 +31,12 @@ let picked_files = [];
 const outbox = [];
 
 let posting = false;
+
+//true while redis is being wiped, nothing gets sent till its done
+let resetting = false;
+
+//every reply in the thread, each with the user messages the system had logged when it came in
+export const system_responses = [];
 
 
 //*****FILES*****
@@ -46,6 +54,53 @@ function make_element(tag, class_name, text){
     element.textContent = text;
 
     return element;
+}
+
+
+//*****RESET*****
+//short line next to the icons, says what just happened or what to do next
+export function show_note(text){
+    conversation_note.textContent = text;
+}
+
+//wipes this id from redis then empties the thread, the id stays the same
+export async function reset_conversation(){
+    if(resetting){
+        return;
+    }
+
+    //a message halfway out would get logged right after the wipe
+    if(posting){
+        show_note("still sending, try again");
+
+        return;
+    }
+
+    resetting = true;
+
+    show_note("resetting");
+
+    try{
+        const response = await fetch("/api/reset?id=" + CONVERSATION_ID, {"method": "POST"});
+
+        if(response.ok){
+            thread.textContent = "";
+
+            system_responses.length = 0;
+
+            show_note("reset done");
+        }
+        else{
+            show_note("reset failed " + response.status);
+        }
+    }
+    catch(error){
+        console.error(error);
+
+        show_note("reset failed, site unreachable");
+    }
+
+    resetting = false;
 }
 
 
@@ -117,6 +172,11 @@ export function send_on_enter(event){
 //shows the message in the thread right away, then lines it up to be sent as a POST request
 export function send_message(event){
     event.preventDefault();
+
+    //the text stays in the box, so just send it again after the reset
+    if(resetting){
+        return;
+    }
 
     const text = compose_text.value.trim();
 
@@ -293,6 +353,22 @@ export function show_stream_state(event){
     }
 }
 
+//saves the user messages logged so far on the reply, the last one is the message it answered
+async function save_user_messages(system_response){
+    try{
+        const response = await fetch("/api/user_messages?id=" + CONVERSATION_ID);
+
+        if(response.ok){
+            const logged = await response.json();
+
+            system_response.user_messages = logged.user_messages;
+        }
+    }
+    catch(error){
+        console.error(error);
+    }
+}
+
 //one reply packet from the system, the message as a bubble on the left, everything else listed as info under it
 export function show_reply(event){
     //*****MESSAGE*****
@@ -308,6 +384,15 @@ export function show_reply(event){
         bubble.appendChild(make_element("p", "", packet.message));
 
         entry.appendChild(bubble);
+
+        //its spot in the list rides on the entry, create example reads it back on a click
+        entry.dataset.index = String(system_responses.length);
+
+        const system_response = {"text": packet.message, "user_messages": []};
+
+        system_responses.push(system_response);
+
+        save_user_messages(system_response);
     }
 
 
