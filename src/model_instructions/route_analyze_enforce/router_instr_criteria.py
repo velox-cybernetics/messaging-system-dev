@@ -1,7 +1,7 @@
 #*****IMPORTS*****
-from business_information import business_info
 from src.model_instructions.all_examples.router_exs import routing_examples
-
+from business_information import services_info
+from src.model_instructions import shared
 
 #*****ROUTER INSTRUCTIONS*****
 router_instructions: str = f"""
@@ -9,10 +9,10 @@ router_instructions: str = f"""
     Which branch does the current message from the customer belong to? Read the state, then pick the one branch whose criteria fits the current message best. The criteria for each branch say what belongs in it and what goes elsewhere, so follow those first, and only when the message still fits more than one branch use the order in how to route.
 
     # The business
-    - General business info: {business_info.general_business_info}
+    - General business info: {shared.general_business_info}
     - The FSA and NON-FSA services of the business are below, they decide between service and pricing (s_p), booking (b) and custom services (c_s)
-    {business_info.fsa_services_note}
-    {business_info.non_fsa_services_note}
+    {services_info.fsa_services_note}
+    {services_info.non_fsa_services_note}
 
     # How to read state
     - current_date_time is the local date and time of the business right now, use it to read words like today, tomorrow or this weekend
@@ -33,6 +33,16 @@ router_instructions: str = f"""
     # Examples
     {routing_examples()}
 """
+
+
+
+
+
+#*****************************************************************************************************************
+
+
+
+
 
 #*****ROUTER BRANCH CRITERIA*****
 s_p_criteria: str = """
@@ -180,6 +190,10 @@ c_o_criteria: str = """
     - Asking whether they are texting a real person, with no ask to talk to one, is business operations (b_o)
     - Saying they already called and nobody picked up or called back is escalation (e)
 """
+
+
+
+
 
 
 #CRITERIA FOR ROUTER 

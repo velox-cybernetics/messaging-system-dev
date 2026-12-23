@@ -1,5 +1,7 @@
-#*****IMPORTS*****
-from src.model_instructions.all_examples import s_p_exs
+from src.model_instructions.all_examples.s_p_exs import s_p_analyze_enforce_exs as s_p_exs
+
+
+
 
 #*****ANALYZER INSTRUCTIONS*****
 #window tint
@@ -54,6 +56,15 @@ s_p_analyzer_instructions: dict[str, str] = {
         "s_p_2": s_p_2_instr, 
         "s_p_3": s_p_3_instr
 }
+
+
+
+
+
+#****************************************************************************************************************
+
+
+
 
 
 #*****ANALYZER CRITERIA*****
@@ -111,6 +122,16 @@ s_p_analyzer_criteria: dict[str, dict[str, str]] = {
 
 
 
+
+
+
+#****************************************************************************************************************
+
+
+
+
+
+
 #*****ENFORCER INSTRUCTIONS*****
 #the reply asking a question the business already asked
 s_p_enforcer_instr_0: str = f"""
@@ -122,5 +143,3 @@ s_p_enforcer_instr_0: str = f"""
 
 #every rule the reply gets checked against before it goes out
 s_p_enforcer_instructions: list[str] = [s_p_enforcer_instr_0]
-
-

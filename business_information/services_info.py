@@ -1,11 +1,3 @@
-#General info 
-general_business_info: dict[str, str] = { 
-        "field_of_work" : "the business is a car customaztion shop", 
-        "waiting_area" : "there is a waiting area, with cushioned seats and coffee makers", 
-        "years_in_business" : "the business has been doing business since 2012", 
-        "payment_methods" : "accept all, and do finacing through affirm" 
-}
-
 
 #FSA Services
 fsa_services_list: list[str] = ["window tint", "vinyl wrap", "clear paint protection film(PPF)", "colored paint protection film(Color PPF)"]
