@@ -46,4 +46,9 @@ def routing_examples() -> str:
     State = {"current_user_message": {"user_text": "can I just call you guys? easier to explain over the phone"}, "message_history": {}}
     Route = c_o
     Why: wants to talk to someone at the business instead of texting
+
+    Ex 10:
+    State = {"current_user_message": {"user_text": "sounds good man, thanks"}, "message_history": {"user_message_0": "what time do you guys close today?", "system_response_0": "We close at 6 today, so you have time to swing by."}}
+    Route = closing_statement
+    Why: wraps up the conversation after getting the answer, with nothing asked and no question from the business left to answer
     """

@@ -36,7 +36,7 @@ async def batch(id: str):
 
     #call function to process the message_batch by using: await asyncio.to_thread(run_system, mams_args)
     #to create a worker thread for the current id to process the message without ever stopping the program 
-    await asyncio.to_thread(the_system, message_batch, "testing_site", id)
+    await asyncio.to_thread(the_system, message_batch, "test_site", id)
 
 #process POST requests sent to the url/testSite/webhook 
 @app.post("/test-site/webhook")

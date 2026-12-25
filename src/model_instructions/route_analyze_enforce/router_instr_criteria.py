@@ -24,9 +24,9 @@ router_instructions: str = f"""
 
     # How to route
     - Route what the current message asks for, message_history is only there to understand it, never route an older message that was already answered
-    - When the message fits more than one branch, the earliest in this order wins: contact owner (c_o), escalation (e), custom services (c_s), booking (b), service and pricing (s_p), business operations (b_o), not interested (n_i), deciding (d), general text (g_t)
+    - When the message fits more than one branch, the earliest in this order wins: contact owner (c_o), escalation (e), custom services (c_s), booking (b), service and pricing (s_p), business operations (b_o), not interested (n_i), deciding (d), closing statement (closing_statement), general text (g_t)
     - The first three need a person, so any part of the message that needs one decides the branch
-    - Not interested (n_i), deciding (d) and general text (g_t) only fit when nothing in the message is left for the business to answer
+    - Not interested (n_i), deciding (d), closing statement (closing_statement) and general text (g_t) only fit when nothing in the message is left for the business to answer
     - Media goes with the topic of their text and the conversation, and media with no text goes with the topic of the last reply from the business
 
     # Examples
@@ -72,12 +72,11 @@ d_criteria: str = """
     - Saying they will think it over, talk it over with someone, check their budget or schedule, or get back to the business when they are ready
     - Putting the whole job off for now with no pushback, a no to being asked about the schedule that only puts it off included
     - Shopping around, looking at other businesses, getting or waiting on other quotes, or comparing prices, and answering what they are comparing when the business asked
-    - Thanking the business for the info as a sign off, once it answered what they asked
 
     # Goes elsewhere
     - When the same message also asks something or asks for something, it goes by what it asks
     - Turning the job down, going with someone else or finding someone cheaper is not interested (n_i)
-    - A plain ok or thanks that only takes in the last reply from the business, with nothing about stepping away, stays with the topic of the conversation
+    - A plain ok, thanks or sign off that only takes in the last reply from the business, with nothing about stepping away, is closing statement (closing_statement)
 """
 
 n_i_criteria: str = """
@@ -108,7 +107,8 @@ b_criteria: str = """
     # Goes elsewhere
     - Wanting to book before the business gave a price is service and pricing (s_p), so it gets priced first
     - A yes that changes the job, or adds an FSA service or option the business has not priced yet, is service and pricing (s_p)
-    - Leaning towards an option without going ahead, or a plain ok or thanks that is not answering the schedule question, is service and pricing (s_p)
+    - Leaning towards an option without going ahead is service and pricing (s_p)
+    - A plain ok or thanks that is not answering the schedule question is closing statement (closing_statement)
     - Booking a NON-FSA service, or an FSA service for a job outside its standards, is custom services (c_s), since a person quotes and books it
     - Wanting to call to book it is contact owner (c_o)
 """
@@ -124,7 +124,23 @@ g_t_criteria: str = """
     # Goes elsewhere
     - Small talk with anything about a service, a job, the business, booking or a problem in it goes by that part
     - A short reply that answers what the business just asked, or keeps the topic of the conversation going, goes with that topic
-    - Stepping away to think it over, or signing off after getting the info, is deciding (d)
+    - Stepping away to think it over is deciding (d)
+    - A plain ok, thanks or bye that wraps up the conversation is closing statement (closing_statement)
+"""
+
+closing_statement_criteria: str = """
+    Closing statement: is the customer just wrapping up the conversation, with nothing left for the business to answer or do?
+
+    # Belongs here
+    - A short sign off that ends the conversation, like sounds good man, alright, ok cool, thanks, got it, will do, see you then or bye
+    - Thanking the business or taking in its last reply, once it answered what they asked
+
+    # Goes elsewhere
+    - When the same message also asks something or asks for something, it goes by what it asks
+    - A yes, sounds good or alright that answers a question the business just asked goes with that question, so a yes to getting on the schedule for a quoted FSA job is booking (b)
+    - Saying they will think it over, check with someone or get back to the business later is deciding (d)
+    - Turning the job down, even with a thanks in it, is not interested (n_i)
+    - A greeting, a compliment or small talk that does not wrap up the conversation is general text (g_t)
 """
 
 c_s_criteria: str = """
@@ -186,6 +202,7 @@ router_criteria: dict[str, str] = {
         "n_i": n_i_criteria, 
         "b": b_criteria, 
         "g_t": g_t_criteria, 
+        "closing_statement": closing_statement_criteria,
         "c_s": c_s_criteria, 
         "e": e_criteria, 
         "c_o": c_o_criteria
