@@ -1,0 +1,30 @@
+{
+    "c_s_0": {
+        "service_name": "commercial vehicle wrap",
+        "description": "vinyl film printed with the info of a company, like its logo, name, phone number or website, put on one vehicle or a whole fleet, from decals on the doors up to a full wrap",
+        "price": "depends on the size of the vehicle, how many vehicles there are and how much of each one gets covered, so it is worked out from pictures of the vehicle",
+        "warranty": "1 year warranty on the install, covers peeling, lifting and bubbling",
+        "turnaround_time": "about 1 day for decals, and about 3 to 5 days for a full wrap on one vehicle"
+    },
+    "c_s_1": {
+        "service_name": "vinyl wrap removal",
+        "description": "taking the current vinyl wrap off a vehicle, no matter who put it on, and cleaning off the glue it leaves behind, so the paint under it shows again",
+        "price": "depends on the size of the vehicle, how much of it is wrapped and the shape the old wrap is in, so it is worked out from pictures of the vehicle",
+        "warranty": "no warranty, since no new film goes on the vehicle",
+        "turnaround_time": "about 1 to 2 days"
+    },
+    "c_s_2": {
+        "service_name": "multi color vinyl wrap",
+        "description": "a vinyl wrap in more than one main color, like two tone, stripes, color blocks, camo or a printed design, in a gloss, satin or matte finish, that changes the look of the vehicle and protects the paint under it",
+        "price": "depends on the size of the vehicle, how many colors there are and how detailed the design is, so it is worked out from pictures of the vehicle",
+        "warranty": "1 year warranty on the install, covers peeling, lifting and bubbling",
+        "turnaround_time": "about 5 to 7 days"
+    },
+    "c_s_3": {
+        "service_name": "multi color paint protection film(Color PPF)",
+        "description": "colored self healing film in more than one main color, like two tone or a different color on the hood and roof, in a gloss, satin or matte finish, that changes the look of the vehicle while protecting the paint like clear PPF",
+        "price": "depends on the size of the vehicle, how many colors there are and which panels get each one, so it is worked out from pictures of the vehicle",
+        "warranty": "10 year warranty on the film, covers yellowing, cracking, peeling and bubbling",
+        "turnaround_time": "about 6 to 8 days"
+    }
+}

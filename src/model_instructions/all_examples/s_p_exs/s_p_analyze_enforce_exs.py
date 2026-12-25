@@ -36,7 +36,6 @@ s_p_3_analyzer_examples: str = """
 
 """
 
-#hands back the analyzer examples for service n, nothing when it has none
 def s_p_analyzer_criteria_examples(n: int) -> str:
     if(n == 0):
         return s_p_0_analyzer_examples

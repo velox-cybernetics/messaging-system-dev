@@ -1,4 +1,3 @@
-#*****IMPORTS*****
 from src.model_instructions.all_examples.router_exs import routing_examples
 from business_information import services_info
 from src.model_instructions import shared
@@ -33,17 +32,6 @@ router_instructions: str = f"""
     # Examples
     {routing_examples()}
 """
-
-
-
-
-
-#*****************************************************************************************************************
-
-
-
-
-
 #*****ROUTER BRANCH CRITERIA*****
 s_p_criteria: str = """
     Service and pricing: is the customer asking about an FSA service for a job within its standards, or what it costs?
@@ -190,12 +178,6 @@ c_o_criteria: str = """
     - Asking whether they are texting a real person, with no ask to talk to one, is business operations (b_o)
     - Saying they already called and nobody picked up or called back is escalation (e)
 """
-
-
-
-
-
-
 #CRITERIA FOR ROUTER 
 router_criteria: dict[str, str] = {
         "s_p": s_p_criteria, 
@@ -208,8 +190,3 @@ router_criteria: dict[str, str] = {
         "e": e_criteria, 
         "c_o": c_o_criteria
 }
-
-
-
-
-

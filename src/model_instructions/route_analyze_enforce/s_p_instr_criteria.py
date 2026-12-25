@@ -1,10 +1,5 @@
 from src.model_instructions.all_examples.s_p_exs import s_p_analyze_enforce_exs as s_p_exs
 
-
-
-
-#*****ANALYZER INSTRUCTIONS*****
-#window tint
 s_p_0_instr: str = """
     Does the current users state, pertain to the particular service of window tint?
 
@@ -14,8 +9,6 @@ s_p_0_instr: str = """
     - Asking about window tint next to another service, or comparing it with one, since every service asked about gets its own details
     - Asking about the services or the prices in general without naming one, since then every service is on the table
 """
-
-#vinyl wrap
 s_p_1_instr: str = """
     Does the current users state pertain to the particular service of vinyl wrap?
 
@@ -25,8 +18,6 @@ s_p_1_instr: str = """
     - Asking about a vinyl wrap next to another service, or comparing it with one, like a wrap against colored PPF, since every service asked about gets its own details
     - Asking about the services or the prices in general without naming one, since then every service is on the table
 """
-
-#clear ppf
 s_p_2_instr: str = """
     Does the current users state pertain to the particular service of clear paint protection film(PPF)?
 
@@ -37,8 +28,6 @@ s_p_2_instr: str = """
     - Asking about clear PPF next to another service, or comparing it with one, since every service asked about gets its own details
     - Asking about the services or the prices in general without naming one, since then every service is on the table
 """
-
-#colored ppf
 s_p_3_instr: str = """
     Does the current users state pertain to the particular service of colored paint protection film(Color PPF)?
 
@@ -49,7 +38,6 @@ s_p_3_instr: str = """
     - Asking about the services or the prices in general without naming one, since then every service is on the table
 """
 
-#INSTRUCTIONS FOR ANALYZER
 s_p_analyzer_instructions: dict[str, str] = {
         "s_p_0": s_p_0_instr, 
         "s_p_1": s_p_1_instr, 
@@ -58,17 +46,7 @@ s_p_analyzer_instructions: dict[str, str] = {
 }
 
 
-
-
-
-#****************************************************************************************************************
-
-
-
-
-
 #*****ANALYZER CRITERIA*****
-#window tint
 s_p_0_criteria: dict[str, str] = {
         "true": f"""
 
@@ -78,8 +56,6 @@ s_p_0_criteria: dict[str, str] = {
         {s_p_exs.s_p_analyzer_criteria_examples(0)}
         """
 }
-
-#vinyl wrap
 s_p_1_criteria: dict[str, str] = {
         "true": f"""
 
@@ -89,8 +65,6 @@ s_p_1_criteria: dict[str, str] = {
         {s_p_exs.s_p_analyzer_criteria_examples(1)}
         """
 }
-
-#clear ppf
 s_p_2_criteria: dict[str, str] = {
         "true": f"""
 
@@ -100,8 +74,6 @@ s_p_2_criteria: dict[str, str] = {
         {s_p_exs.s_p_analyzer_criteria_examples(2)}
         """
 }
-
-#colored ppf
 s_p_3_criteria: dict[str, str] = {
         "true": f"""
 
@@ -112,24 +84,13 @@ s_p_3_criteria: dict[str, str] = {
         """
 }
 
-#CRITERIA FOR ANALYZER
+#critiera dict
 s_p_analyzer_criteria: dict[str, dict[str, str]] = {
         "s_p_0": s_p_0_criteria, 
         "s_p_1": s_p_1_criteria, 
         "s_p_2": s_p_2_criteria, 
         "s_p_3": s_p_3_criteria
 }
-
-
-
-
-
-
-#****************************************************************************************************************
-
-
-
-
 
 
 #*****ENFORCER INSTRUCTIONS*****

@@ -10,6 +10,9 @@ s_p_generator_examples: str = """
     State = {"current_user_message": {"user_text": "Thinking the 5% on sides, maybe 70% on rear Does it change the visibiltiy a lot?"}, "message_history": {"user_message_0": "Hey man what are your hours?", "system_response_0": "Good morning! We’re open Monday through Friday, 9am to 6pm, and Saturday, 10am to 4pm. We’re closed on Sundays.", "user_message_1": "Roger that, how much is a window tint?", "system_response_1": "Window tint is $299 for all the side windows and the rear window, with glass cleaning and prep included and a lifetime warranty on the install. Want to get it on the schedule?", "user_message_2": "What shades do you carry?", "system_response_2": "We carry 5%, 20%, 35%, 50% and 70% shades. The lower the number, the darker it is, and the shade doesn't change the price. Which shade are you leaning toward?"}}
     Reply = "Yeah the shades that you use pick makes quite a big of a difference. So the lower the number, the lower the intensity of  electromagnetic waves, essentially, decreasing the poynting vector. Are you wanting to get on the schedule for it?"
 
+    Ex 3:
+    State = {"current_user_message": {"user_text": "Hey how much is a vinyl wrap?"}, "message_history": {}}
+    Reply = "Good evening, all of our vinyl wraps come with a free ceramic coating, plus a 6 month shop backed warranty. The exact price depends on the vehicle, what are you driving?"
 """
 
 #only the flagged words go, every other word stays put

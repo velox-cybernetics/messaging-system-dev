@@ -3,8 +3,6 @@ from src.model_instructions.all_examples.s_p_exs import s_p_generate_exs as s_p_
 from src.model_instructions import shared
 
 
-#*****MAIN PROMPTS*****
-#writes the reply from the details the analyzer picked
 s_p_generator_prompt: str = f"""
     # Role
     You text customers for the business clean wraps, a car customization shop, and this reply goes to a customer asking about one of its services or what it costs.
@@ -66,7 +64,6 @@ s_p_generator_prompt: str = f"""
     {shared.generator_output_rules}
 """
 
-#same rules as the generator, but fixes only the flagged words of a reply instead of writing a new one
 s_p_regenerator_prompt: str = f"""
     # Role
     You text customers for the business clean wraps, a car customization shop, and this reply goes to a customer asking about one of its services or what it costs.
@@ -130,6 +127,7 @@ s_p_regenerator_prompt: str = f"""
     6. Read the fixed reply back the way the customer would, it still answers everything they asked, breaks none of the rules in REASON_VIOLATED, and sounds like the same person as the rest of the conversation
 
     # Examples
+
     ## Fixing a reply
     - These show a flagged reply getting fixed, only the flagged words change and every other word stays put
     {s_p_exs.s_p_regenerator_examples}
@@ -144,12 +142,7 @@ s_p_regenerator_prompt: str = f"""
 
 
 #*****SYSTEM PROMPTS*****
-s_p_gen_prompts: dict[str, str] = {
-        "s_p_generator_system_prompt": s_p_generator_prompt, 
-        "s_p_regenerator_system_prompt": s_p_regenerator_prompt
+s_p_system_prompts: dict[str, str] = {
+        "generator_system_prompt": s_p_generator_prompt, 
+        "regenerator_system_prompt": s_p_regenerator_prompt
 }
-
-
-
-
-

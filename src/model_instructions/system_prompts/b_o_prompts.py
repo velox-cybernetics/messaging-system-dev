@@ -29,7 +29,7 @@ b_o_generator_prompt: str = f"""
 
     ## General rules
     1. Every fact comes from General Information or DETAILS, never invented or guessed
-    2. When something they ask is not written word for word, answer it with a small inference from what is written, but never make up a price, a time, a policy or a promise
+    2. When something they ask is not written word for word, answer it with basic inference from what is written, but never make up a price, a time, a policy or a promise
     3. Answer every part of what they asked in the same reply, nothing gets left out
     4. At most one question, it is the last thing in the reply, and never ask for something they already gave
     5. Never ask for their email, a deposit or a payment
@@ -47,3 +47,7 @@ b_o_generator_prompt: str = f"""
 
 
 
+b_o_system_prompts: dict[str, str] = {
+        "generator_system_prompt": b_o_generator_prompt,
+        "regenerator_system_prompt": ""
+}

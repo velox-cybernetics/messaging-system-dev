@@ -1,3 +1,5 @@
+from business_information import services_info
+
 
 general_business_info: dict[str, str] = { 
         "business_name" : "the business is called clean wraps", 
@@ -8,6 +10,13 @@ general_business_info: dict[str, str] = {
         "payment_methods" : "accept all, and do finacing through affirm",
         "business_hours": "monday to friday 9am to 6pm, saturday 10am to 4pm, closed on sunday", 
 }
+
+#every service in plain words, so a reply never says no to a job the shop does
+general_services_info: str = f"""
+    - Services the business does: {services_info.fsa_services_list}
+    - Custom services the business also does, each one priced by the owner from pictures of the vehicle: {services_info.non_fsa_services_list}
+"""
+
 how_to_read_state: str = """
     ## What is in STATE
     - current_date_time is the local date and time of the business right now
