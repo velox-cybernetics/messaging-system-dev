@@ -71,7 +71,48 @@
 }
 
 
+/*fields set their own display, so hidden needs a hand*/
+.example-box [hidden] {
+    display: none;
+}
+
+
+/*****CHECKS*****/
+/*one row per code, the reason opens under it once checked*/
+.check-row {
+    margin-top: 10px;
+}
+
+.check-label {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.check-label input {
+    flex-shrink: 0;
+    accent-color: var(--white);
+}
+
+/*says which ones the system went with*/
+.check-picked {
+    flex-shrink: 0;
+    margin-left: auto;
+    color: var(--muted);
+}
+
+
 /*****OUTPUT*****/
+.example-block + .example-block {
+    margin-top: 24px;
+}
+
+.example-block .label {
+    margin-bottom: 6px;
+}
+
 /*one click selects all of it, in case the copy button cant*/
 .example-text {
     max-height: 260px;

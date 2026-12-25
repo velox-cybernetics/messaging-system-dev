@@ -68,7 +68,7 @@ document.getElementById("thread").addEventListener("click", examples.pick_respon
 //typing or picking anything in the box redraws the example
 document.getElementById("example-box").addEventListener("input", examples.show_example);
 
-document.getElementById("example-copy").addEventListener("click", examples.copy_example);
+document.getElementById("example-output").addEventListener("click", examples.copy_example);
 
 document.getElementById("example-close").addEventListener("click", examples.close_box);
 

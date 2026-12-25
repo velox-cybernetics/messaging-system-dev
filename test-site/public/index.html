@@ -83,7 +83,7 @@
 
 
     <!--*****CREATE EXAMPLE*****-->
-    <!--opens once a response is picked, the text at the bottom shows when every field is filled-->
+    <!--opens once a response is picked, the examples at the bottom show when their fields are filled-->
     <dialog class="example-box" id="example-box" aria-labelledby="example-title">
         <div class="example-top">
             <p class="label" id="example-title">Create example</p>
@@ -93,7 +93,10 @@
         <label class="label" for="example-type">Type</label>
         <select class="field" id="example-type">
             <option value="route">Route</option>
+            <option value="analyzer">Analyzer</option>
             <option value="response">Response</option>
+            <option value="enforcer">Enforcer</option>
+            <option value="regen">Regen</option>
         </select>
 
         <div class="example-fields" id="route-fields">
@@ -120,10 +123,28 @@
             <textarea class="field example-reply" id="example-reply" rows="3" placeholder="What the reply should have been"></textarea>
         </div>
 
-        <div class="example-fields" id="example-output" hidden>
-            <pre class="example-text" id="example-text"></pre>
-            <button type="button" class="button button-solid" id="example-copy">Copy</button>
+        <!--one row per code, examples.js fills these in-->
+        <div class="example-fields" id="analyzer-fields" hidden>
+            <p class="label">Codes that should be true</p>
         </div>
+
+        <div class="example-fields" id="enforcer-fields" hidden>
+            <p class="label">Rules the reply breaks</p>
+        </div>
+
+        <div class="example-fields" id="regen-fields" hidden>
+            <label class="label" for="regen-violated">Reason violated</label>
+            <input class="field" type="text" id="regen-violated" placeholder="The rule it broke" autocomplete="off">
+
+            <label class="label" for="regen-fixed">Fixed</label>
+            <textarea class="field example-reply" id="regen-fixed" rows="3" placeholder="The flagged reply with only the bad part fixed"></textarea>
+
+            <label class="label" for="regen-reason">Reason</label>
+            <input class="field" type="text" id="regen-reason" placeholder="Why this fix" autocomplete="off">
+        </div>
+
+        <!--one block with its own copy button per example-->
+        <div class="example-fields" id="example-output" hidden></div>
     </dialog>
 </body>
 </html>

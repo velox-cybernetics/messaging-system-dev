@@ -35,7 +35,7 @@ let posting = false;
 //true while redis is being wiped, nothing gets sent till its done
 let resetting = false;
 
-//every reply in the thread, each with the user messages the system had logged when it came in
+//every reply in the thread, each with the user messages logged when it came in, its entry, and its info once that lands
 export const system_responses = [];
 
 
@@ -46,7 +46,7 @@ const FILE_MAX_BYTES = 4 * 1024 * 1024;
 
 //*****ELEMENTS*****
 //makes an element with its class and text, the thread and the tray are built out of these
-function make_element(tag, class_name, text){
+export function make_element(tag, class_name, text){
     const element = document.createElement(tag);
 
     element.className = class_name;
@@ -369,11 +369,87 @@ async function save_user_messages(system_response){
     }
 }
 
-//one reply packet from the system, the message as a bubble on the left, everything else listed as info under it
+//lists every field of the info under an entry, key on the left and value on the right
+function add_info(entry, info){
+    const info_rows = make_element("div", "info-rows", "");
+
+    const keys = Object.keys(info);
+
+    for(let i = 0; i < keys.length; i++){
+        const value = info[keys[i]];
+
+        //text shows as is, codes in one line, anything else as json
+        let value_text = "";
+
+        if(typeof value === "string"){
+            //the enforcer reason comes with its line breaks written out as \n
+            value_text = value.replaceAll("\\n", "\n");
+        }
+        else if(Array.isArray(value)){
+            value_text = value.join(", ");
+        }
+        else{
+            value_text = JSON.stringify(value);
+        }
+
+        if(value_text === ""){
+            value_text = "none";
+        }
+
+        info_rows.appendChild(make_element("span", "info-key", keys[i]));
+
+        info_rows.appendChild(make_element("pre", "info-value", value_text));
+    }
+
+    //folds away with a click, starts open since the info is the point
+    const info_box = make_element("details", "info", "");
+
+    info_box.open = true;
+
+    info_box.appendChild(make_element("summary", "", "Info"));
+
+    info_box.appendChild(info_rows);
+
+    entry.appendChild(info_box);
+}
+
+//info lands right after its reply, so it goes under the last one, no match means nothing got sent, like checker_restricted
+function show_info(info){
+    let entry = null;
+
+    if(system_responses.length > 0){
+        const last_response = system_responses[system_responses.length - 1];
+
+        if(last_response.info === null && last_response.text === info.reply_sent){
+            last_response.info = info;
+
+            entry = last_response.entry;
+        }
+    }
+
+    if(entry === null){
+        entry = make_element("div", "entry entry-system", "");
+
+        thread.appendChild(entry);
+    }
+
+    add_info(entry, info);
+
+    thread.scrollTop = thread.scrollHeight;
+}
+
+//one packet from the system, either a reply that goes in a bubble on the left, or the info behind the last reply
 export function show_reply(event){
-    //*****MESSAGE*****
     const packet = JSON.parse(event.data);
 
+    if(packet.info !== undefined){
+        show_info(packet.info);
+
+        return;
+    }
+
+
+    //*****MESSAGE*****
     const entry = make_element("div", "entry entry-system", "");
 
     const has_message = typeof packet.message === "string" && packet.message !== "";
@@ -388,54 +464,15 @@ export function show_reply(event){
         //its spot in the list rides on the entry, create example reads it back on a click
         entry.dataset.index = String(system_responses.length);
 
-        const system_response = {"text": packet.message, "user_messages": []};
+        const system_response = {"text": packet.message, "user_messages": [], "entry": entry, "info": null};
 
         system_responses.push(system_response);
 
         save_user_messages(system_response);
     }
-
-
-    //*****INFO*****
-    //every other field is info for now, id is just this pages own id so it stays out
-    const info_rows = make_element("div", "info-rows", "");
-
-    const keys = Object.keys(packet);
-
-    for(let i = 0; i < keys.length; i++){
-        const key = keys[i];
-
-        if(key === "id" || (key === "message" && has_message)){
-            continue;
-        }
-
-        //text shows as is, anything else as pretty json
-        let value_text = "";
-
-        if(typeof packet[key] === "string"){
-            value_text = packet[key];
-        }
-        else{
-            value_text = JSON.stringify(packet[key], null, 2);
-        }
-
-        //key on the left, value on the right
-        info_rows.appendChild(make_element("span", "info-key", key));
-
-        info_rows.appendChild(make_element("pre", "info-value", value_text));
-    }
-
-    //folds away with a click, starts open since the info is the point
-    if(info_rows.children.length > 0){
-        const info = make_element("details", "info", "");
-
-        info.open = true;
-
-        info.appendChild(make_element("summary", "", "Info"));
-
-        info.appendChild(info_rows);
-
-        entry.appendChild(info);
+    else{
+        //an empty reply still shows up, so its never missed
+        add_info(entry, {"message": ""});
     }
 
     thread.appendChild(entry);

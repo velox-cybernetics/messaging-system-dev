@@ -92,7 +92,11 @@ async def reply_hook(request: Request):
         return JSONResponse({"error": "reply needs the recipient id its message came with"}, status_code=400)
 
     #page shape, id picks the page and message becomes the bubble
-    packet: dict[str, str] = {"id": id, "message": str(body.get("text", ""))}
+    packet: dict = {"id": id, "message": str(body.get("text", ""))}
+
+    #analyzer codes, enforcer result and such, comes in its own POST right after the reply
+    if("info" in body):
+        packet["info"] = body["info"]
 
 
     #*****SAVE AND POKE*****
@@ -210,10 +214,10 @@ async def reset_hook(id: str):
         return JSONResponse({"error": "only test ids can be reset"}, status_code=400)
 
     #imported here since it logs into redis on import, up top it would crash the site when the login isnt set
-    from messaging_system._includes.log_tools import reddis_log
+    from messaging_system._includes.log_tools import redis_log
 
     for id_key in ID_KEYS:
-        await asyncio.to_thread(reddis_log.delete_value, f"{id_key}{id}")
+        await asyncio.to_thread(redis_log.delete_value, f"{id_key}{id}")
 
     print(f"RESET: cleared everything for {id}")
 

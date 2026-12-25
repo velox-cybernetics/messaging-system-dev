@@ -36,6 +36,9 @@ from src.model_instructions.system_prompts import e_prompts
 #c_o branch
 from src.model_instructions.system_prompts import c_o_prompts
 
+#testing site
+from src.helpers import test_site
+
 
 #GLOBALS
 BUSINESS_TZ: str = "America/Los_Angeles"
@@ -52,28 +55,40 @@ model_parameters: dict = {
             "enforcer_confidence_threshold": 0.7
 }
 
-def the_system(messaging_batch: list, channel: str, id: str) -> None:
-    
+def the_system(messaging_batch: list, channel: str, id: str) -> None: 
     #******STATE CHECK******
     restricted_user: str | None = ms.redis_log.read_value(f"restricted_{id}")
     checker_restricted: str | None = ms.redis_log.read_value(f"checker_restricted_{id}")
-
+    
+    #user messages in while restricted
     if(restricted_user is not None):
+        #to-do: add the restricted router
         print(f"User {id} is restricted, skipping")
         return None
+
+    #user messages in while restricted by checker
     if(checker_restricted is not None):
         system_response: str | None = ms.redis_log.read_value(f"response_for_{id}")
 
-        #if response for system to send, then send reply and unsrestrict 
-        #this also assumes that the info in system has been updated
+        #if there is a response in the system_response log, then send that, and unrestrict
         if(system_response is not None):
-            #send reply, unsrestrict
-            pass
+            ms.state_create(messaging_batch, channel, id, BUSINESS_TZ)#create state to keep msg_history consistent
+            ms.redis_log.delete_value(f"checker_restricted_{id}")#remove user from the checker_restricted state
+            
+            #send reply and remove response
+            ms.send_reply(system_response, id, channel)
+            ms.redis_log.delete_value(f"response_for_{id}")
 
-        #if not, then send div hil on discord of the new message, to hurry up, with updating info and writing reply
+            return None
+
+        #if no response in there notify the dev user messaged in again
         else:
-            #send dev hil on discord
-            print(f"User {id} is in checker_restricted state, and waiting on response plus system update, skipping")
+            print(f"User {id} is in checker_restricted state, and waiting on response plus system update, skipping")#notify
+
+            ms.state_create(messaging_batch, channel, id, BUSINESS_TZ)#create state to keep msg_history consistent
+            ms.redis_log.redis_write_msg(f"system_response_{id}", "")#write a empty msg for a consistent msg_history
+
+            ms.dev_send_discord(f"{id} still needs response and update!", id)#send dev hil 
             return None 
      
     #******FORM STATE******
@@ -91,15 +106,30 @@ def the_system(messaging_batch: list, channel: str, id: str) -> None:
     if(route_result == "s_p"):
         model_parameters["enforcer_confidence_threshold"] = 0.65
 
-        system_reply: str = ms.fsa_branches.analyze_gen_enforce(state, s_p_instr_criteria.s_p_analyzer_instructions, s_p_instr_criteria.s_p_analyzer_criteria, 
-                                                                s_p_prompts.s_p_system_prompts, s_p_instr_criteria.s_p_enforcer_instructions, S_P_DETAILS_PATH, "s_p",
-                                                                model_parameters, True, id)
-        ms.send_reply(system_reply, id, channel) 
+        s_p_results: tuple[str, list[str], str, tuple[bool, str]] = ms.fsa_branches.analyze_gen_enforce(state, s_p_instr_criteria.s_p_analyzer_instructions, s_p_instr_criteria.s_p_analyzer_criteria,
+                                                                                                        s_p_prompts.s_p_system_prompts, s_p_instr_criteria.s_p_enforcer_instructions, S_P_DETAILS_PATH, "s_p",
+                                                                                                        model_parameters, True, id)
+        if(s_p_results[3][0]):
+            system_reply: str = s_p_results[2]
+            ms.send_reply(system_reply, id, channel)
+        else:
+            system_reply: str = s_p_results[0]
+            ms.send_reply(system_reply, id, channel)
+
+        #nothing went out, so an empty response keeps the history paired
+        if(system_reply == "checker_restricted"):
+            ms.redis_log.redis_write_msg(f"system_response_{id}", "")
+
+        test_site.send_info(id, channel, "s_p", s_p_results[1], s_p_results[0], s_p_results[2], s_p_results[3])
 
     #business ops
     elif(route_result == "b_o"):
-        system_reply: str = ms.fsa_branches.gen(state, b_o_prompts.b_o_system_prompts, shared.general_business_info, model_parameters, False)
+        b_o_results: tuple[str, str, tuple[bool, str]] = ms.fsa_branches.gen(state, b_o_prompts.b_o_system_prompts, shared.general_business_info, model_parameters, False)
+
+        system_reply: str = b_o_results[0]
         ms.send_reply(system_reply, id, channel) 
+
+        test_site.send_info(id, channel, "b_o", [], b_o_results[0], b_o_results[1], b_o_results[2])
 
     #deciding
     elif(route_result == "d"):
@@ -114,22 +144,40 @@ def the_system(messaging_batch: list, channel: str, id: str) -> None:
 
         d_details: dict = {"business_info": shared.general_business_info, "services": s_p_details, "custom_services": c_s_details}
 
-        system_reply: str = ms.fsa_branches.gen(state, d_prompts.d_system_prompts, d_details, model_parameters, True, d_instr_criteria.d_enforcer_instructions)
+        d_results: tuple[str, str, tuple[bool, str]] = ms.fsa_branches.gen(state, d_prompts.d_system_prompts, d_details, model_parameters, True, d_instr_criteria.d_enforcer_instructions)
+
+        system_reply: str = d_results[0]
+
+        #flagged by the enforcer, so the regen one goes out
+        if(d_results[2][0]):
+            system_reply = d_results[1]
+
         ms.send_reply(system_reply, id, channel) 
+
+        test_site.send_info(id, channel, "d", [], d_results[0], d_results[1], d_results[2])
     
     #not interested
     elif(route_result == "n_i"):
-        system_reply: str = ms.fsa_branches.gen(state, n_i_prompts.n_i_system_prompts, shared.general_business_info, model_parameters, False)
+        n_i_results: tuple[str, str, tuple[bool, str]] = ms.fsa_branches.gen(state, n_i_prompts.n_i_system_prompts, shared.general_business_info, model_parameters, False)
+
+        system_reply: str = n_i_results[0]
         ms.send_reply(system_reply, id, channel) 
+
+        test_site.send_info(id, channel, "n_i", [], n_i_results[0], n_i_results[1], n_i_results[2])
      
     #general text
     elif(route_result == "g_t"):
-        system_reply: str = ms.fsa_branches.gen(state, g_t_prompts.g_t_system_prompts, shared.general_business_info, model_parameters, False)
+        g_t_results: tuple[str, str, tuple[bool, str]] = ms.fsa_branches.gen(state, g_t_prompts.g_t_system_prompts, shared.general_business_info, model_parameters, False)
+
+        system_reply: str = g_t_results[0]
         ms.send_reply(system_reply, id, channel) 
+
+        test_site.send_info(id, channel, "g_t", [], g_t_results[0], g_t_results[1], g_t_results[2])
     
     #end of convo, stay silent 
     elif(route_result == "closing_statement"):
         print(f"closing_statements for {id}. Skipping response")
+        ms.redis_log.redis_write_msg(f"system_response_{id}", "")
         ms.redis_log.delete_value(f"pending_state_{id}")
         return None
     
@@ -144,24 +192,46 @@ def the_system(messaging_batch: list, channel: str, id: str) -> None:
 
         b_details: dict = {"business_info": shared.general_business_info, "services": s_p_details}
 
-        system_reply: str = ms.non_fsa_branches.gen_restrict(state, b_details, b_prompts.b_system_prompts, id, model_parameters, True, b_instr_criteria.b_enforcer_instructions)
+        b_results: tuple[str, str, tuple[bool, str]] = ms.non_fsa_branches.gen_restrict(state, b_details, b_prompts.b_system_prompts, id, model_parameters, True, b_instr_criteria.b_enforcer_instructions)
+
+        system_reply: str = b_results[0]
+
+        #flagged by the enforcer, so the regen one goes out
+        if(b_results[2][0]):
+            system_reply = b_results[1]
+
         ms.send_reply(system_reply, id, channel) 
+
+        test_site.send_info(id, channel, "b", [], b_results[0], b_results[1], b_results[2])
 
     #custom services
     elif(route_result == "c_s"):
-        system_reply: str = ms.non_fsa_branches.pics_analyze_gen(state, c_s_instr_criteria.c_s_analyzer_instructions, c_s_instr_criteria.c_s_analyzer_criteria, 
-                                                                 c_s_prompts.c_s_system_prompts, C_S_DETAILS_PATH, False, "c_s", channel, id, model_parameters) 
+        c_s_results: tuple[str, list[str]] = ms.non_fsa_branches.pics_analyze_gen(state, c_s_instr_criteria.c_s_analyzer_instructions, c_s_instr_criteria.c_s_analyzer_criteria, 
+                                                                                  c_s_prompts.c_s_system_prompts, C_S_DETAILS_PATH, False, "c_s", channel, id, model_parameters) 
+
+        system_reply: str = c_s_results[0]
         ms.send_reply(system_reply, id, channel) 
+
+        #no enforcer on this branch, so nothing ever gets flagged
+        test_site.send_info(id, channel, "c_s", c_s_results[1], c_s_results[0], "", (False, ""))
 
     #esclation 
     elif(route_result == "e"):
-        system_reply: str = ms.non_fsa_branches.gen_restrict(state, shared.general_business_info, e_prompts.e_system_prompts, id, model_parameters, False)
+        e_results: tuple[str, str, tuple[bool, str]] = ms.non_fsa_branches.gen_restrict(state, shared.general_business_info, e_prompts.e_system_prompts, id, model_parameters, False)
+
+        system_reply: str = e_results[0]
         ms.send_reply(system_reply, id, channel) 
+
+        test_site.send_info(id, channel, "e", [], e_results[0], e_results[1], e_results[2])
 
     #contact owner 
     else:
-        system_reply: str = ms.non_fsa_branches.gen_restrict(state, shared.general_business_info, c_o_prompts.c_o_system_prompts, id, model_parameters, False)
+        c_o_results: tuple[str, str, tuple[bool, str]] = ms.non_fsa_branches.gen_restrict(state, shared.general_business_info, c_o_prompts.c_o_system_prompts, id, model_parameters, False)
+
+        system_reply: str = c_o_results[0]
         ms.send_reply(system_reply, id, channel) 
+
+        test_site.send_info(id, channel, "c_o", [], c_o_results[0], c_o_results[1], c_o_results[2])
 
     #*****LOGS******
 

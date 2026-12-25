@@ -11,8 +11,8 @@ s_p_generator_examples: str = """
     Reply = "Yeah the shades that you use pick makes quite a big of a difference. So the lower the number, the lower the intensity of  electromagnetic waves, essentially, decreasing the poynting vector. Are you wanting to get on the schedule for it?"
 
     Ex 3:
-    State = {"current_user_message": {"user_text": "Hey how much is a vinyl wrap?"}, "message_history": {}}
-    Reply = "Good evening, all of our vinyl wraps come with a free ceramic coating, plus a 6 month shop backed warranty. The exact price depends on the vehicle, what are you driving?"
+    State = {"current_user_message": {"user_text": "How much is a vinyl wrap?"}, "message_history": {}}
+    Reply = "Good afternoon, the price of our vinyl wraps depends on the make and model of your vehicle. They all some with a 6 month warranty backed by our shop, and we are only using high quality film. What is the make and model of your vehicle?"
 """
 
 #only the flagged words go, every other word stays put
