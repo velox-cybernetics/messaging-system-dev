@@ -5,7 +5,8 @@ import * as settings from "./settings.js";
 
 
 //*****PAGE PARTS*****
-const tab_buttons = document.querySelectorAll(".tab");
+//only the ones up top, the example box has its own tabs
+const tab_buttons = document.querySelectorAll(".top-bar .tab");
 
 const panels = document.querySelectorAll(".panel");
 
@@ -66,11 +67,17 @@ document.getElementById("example-button").addEventListener("click", examples.tog
 document.getElementById("thread").addEventListener("click", examples.pick_response);
 
 //typing or picking anything in the box redraws the example
-document.getElementById("example-box").addEventListener("input", examples.show_example);
+document.getElementById("example-page").addEventListener("input", examples.show_example);
 
 document.getElementById("example-output").addEventListener("click", examples.copy_example);
 
 document.getElementById("example-close").addEventListener("click", examples.close_box);
+
+document.getElementById("box-tabs").addEventListener("click", examples.show_box_page);
+
+document.getElementById("rule-page").addEventListener("input", examples.show_rule);
+
+document.getElementById("rule-copy").addEventListener("click", examples.copy_example);
 
 
 //*****REPLY STREAM*****

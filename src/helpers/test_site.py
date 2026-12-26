@@ -1,10 +1,5 @@
-#*****IMPORTS*****
-import os
+import os, requests
 
-import requests
-
-
-#*****INFO*****
 #sends what happened behind a reply to the testing site, call it right after send_reply so the site puts it under that reply
 def send_info(id: str, channel: str, branch: str, analyzer_codes: list[str], first_reply: str, regen_reply: str, enforcer_result: tuple[bool, str]) -> None:
     #real customers never see any of this

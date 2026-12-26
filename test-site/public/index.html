@@ -82,69 +82,100 @@
     </main>
 
 
-    <!--*****CREATE EXAMPLE*****-->
-    <!--opens once a response is picked, the examples at the bottom show when their fields are filled-->
-    <dialog class="example-box" id="example-box" aria-labelledby="example-title">
+    <!--*****EXAMPLE BOX*****-->
+    <!--opens once a response is picked, one tab makes examples and the other makes rules-->
+    <dialog class="example-box" id="example-box" aria-label="Create example or rule">
         <div class="example-top">
-            <p class="label" id="example-title">Create example</p>
+            <div class="tabs" id="box-tabs" role="tablist">
+                <button type="button" class="tab is-active" role="tab" data-page="example-page" aria-controls="example-page" aria-selected="true">Create example</button>
+                <button type="button" class="tab" role="tab" data-page="rule-page" aria-controls="rule-page" aria-selected="false">Create rule</button>
+            </div>
             <button type="button" class="icon-button" id="example-close" title="Close" aria-label="Close">×</button>
         </div>
 
-        <label class="label" for="example-type">Type</label>
-        <select class="field" id="example-type">
-            <option value="route">Route</option>
-            <option value="analyzer">Analyzer</option>
-            <option value="response">Response</option>
-            <option value="enforcer">Enforcer</option>
-            <option value="regen">Regen</option>
-        </select>
 
-        <div class="example-fields" id="route-fields">
-            <label class="label" for="route-code">Correct route</label>
-            <select class="field" id="route-code">
-                <option value="">Pick a route</option>
-                <option value="s_p">s_p, service and pricing</option>
-                <option value="b_o">b_o, business operations</option>
-                <option value="b">b, booking</option>
-                <option value="c_s">c_s, custom services</option>
-                <option value="d">d, deciding</option>
-                <option value="n_i">n_i, not interested</option>
-                <option value="g_t">g_t, general text</option>
-                <option value="e">e, escalation</option>
-                <option value="c_o">c_o, contact owner</option>
+        <!--*****CREATE EXAMPLE*****-->
+        <!--the examples at the bottom show when their fields are filled-->
+        <div id="example-page" role="tabpanel">
+            <label class="label" for="example-type">Type</label>
+            <select class="field" id="example-type">
+                <option value="route">Route</option>
+                <option value="analyzer">Analyzer</option>
+                <option value="response">Response</option>
+                <option value="enforcer">Enforcer</option>
+                <option value="regen">Regen</option>
             </select>
 
-            <label class="label" for="route-reason">Reason</label>
-            <input class="field" type="text" id="route-reason" placeholder="Why this route" autocomplete="off">
+            <div class="example-fields" id="route-fields">
+                <label class="label" for="route-code">Correct route</label>
+                <select class="field" id="route-code">
+                    <option value="">Pick a route</option>
+                    <option value="s_p">s_p, service and pricing</option>
+                    <option value="b_o">b_o, business operations</option>
+                    <option value="b">b, booking</option>
+                    <option value="c_s">c_s, custom services</option>
+                    <option value="d">d, deciding</option>
+                    <option value="n_i">n_i, not interested</option>
+                    <option value="g_t">g_t, general text</option>
+                    <option value="e">e, escalation</option>
+                    <option value="c_o">c_o, contact owner</option>
+                </select>
+
+                <label class="label" for="route-reason">Reason</label>
+                <input class="field" type="text" id="route-reason" placeholder="Why this route" autocomplete="off">
+            </div>
+
+            <div class="example-fields" id="response-fields" hidden>
+                <label class="label" for="example-reply">Reply</label>
+                <textarea class="field example-reply" id="example-reply" rows="3" placeholder="What the reply should have been"></textarea>
+            </div>
+
+            <!--one row per code, examples.js fills these in-->
+            <div class="example-fields" id="analyzer-fields" hidden>
+                <p class="label">Codes that should be true</p>
+            </div>
+
+            <div class="example-fields" id="enforcer-fields" hidden>
+                <p class="label">Rules the reply breaks</p>
+            </div>
+
+            <div class="example-fields" id="regen-fields" hidden>
+                <label class="label" for="regen-violated">Reason violated</label>
+                <input class="field" type="text" id="regen-violated" placeholder="The rule it broke" autocomplete="off">
+
+                <label class="label" for="regen-fixed">Fixed</label>
+                <textarea class="field example-reply" id="regen-fixed" rows="3" placeholder="The flagged reply with only the bad part fixed"></textarea>
+
+                <label class="label" for="regen-reason">Reason</label>
+                <input class="field" type="text" id="regen-reason" placeholder="Why this fix" autocomplete="off">
+            </div>
+
+            <!--one block with its own copy button per example-->
+            <div class="example-fields" id="example-output" hidden></div>
         </div>
 
-        <div class="example-fields" id="response-fields" hidden>
-            <label class="label" for="example-reply">Reply</label>
-            <textarea class="field example-reply" id="example-reply" rows="3" placeholder="What the reply should have been"></textarea>
+
+        <!--*****CREATE RULE*****-->
+        <!--the rule at the bottom shows once something is typed-->
+        <div id="rule-page" role="tabpanel" hidden>
+            <label class="label" for="rule-type">Type</label>
+            <select class="field" id="rule-type">
+                <option value="generator">Generator</option>
+                <option value="analyzer">Analyzer</option>
+                <option value="enforcer">Enforcer</option>
+                <option value="router">Router</option>
+            </select>
+
+            <div class="example-fields">
+                <label class="label" for="rule-input">Rule</label>
+                <textarea class="field example-reply" id="rule-input" rows="3" placeholder="What it should always or never do"></textarea>
+            </div>
+
+            <div class="example-fields" id="rule-output" hidden>
+                <pre class="example-text" id="rule-text"></pre>
+                <button type="button" class="button button-solid" id="rule-copy">Copy</button>
+            </div>
         </div>
-
-        <!--one row per code, examples.js fills these in-->
-        <div class="example-fields" id="analyzer-fields" hidden>
-            <p class="label">Codes that should be true</p>
-        </div>
-
-        <div class="example-fields" id="enforcer-fields" hidden>
-            <p class="label">Rules the reply breaks</p>
-        </div>
-
-        <div class="example-fields" id="regen-fields" hidden>
-            <label class="label" for="regen-violated">Reason violated</label>
-            <input class="field" type="text" id="regen-violated" placeholder="The rule it broke" autocomplete="off">
-
-            <label class="label" for="regen-fixed">Fixed</label>
-            <textarea class="field example-reply" id="regen-fixed" rows="3" placeholder="The flagged reply with only the bad part fixed"></textarea>
-
-            <label class="label" for="regen-reason">Reason</label>
-            <input class="field" type="text" id="regen-reason" placeholder="Why this fix" autocomplete="off">
-        </div>
-
-        <!--one block with its own copy button per example-->
-        <div class="example-fields" id="example-output" hidden></div>
     </dialog>
 </body>
 </html>

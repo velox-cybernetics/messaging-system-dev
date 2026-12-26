@@ -35,6 +35,18 @@ const regen_reason = document.getElementById("regen-reason");
 
 const example_output = document.getElementById("example-output");
 
+const box_tabs = document.querySelectorAll("#box-tabs .tab");
+
+const rule_type = document.getElementById("rule-type");
+
+const rule_input = document.getElementById("rule-input");
+
+const rule_output = document.getElementById("rule-output");
+
+const rule_text = document.getElementById("rule-text");
+
+const rule_copy = document.getElementById("rule-copy");
+
 
 //*****CODES*****
 //same codes as the analyzer instructions in the system, a new service there needs a line here
@@ -241,7 +253,11 @@ export function pick_response(event){
 
     example_reply.value = "";
 
+    rule_input.value = "";
+
     show_example();
+
+    show_rule();
 
     example_box.showModal();
 }
@@ -405,7 +421,49 @@ export function show_example(){
     example_output.hidden = example_output.children.length === 0;
 }
 
-//puts the example of the clicked copy button on the clipboard exactly as shown
+
+//*****RULE*****
+//shows the typed rule the way the prompt files have it, generator rules are numbered and the rest are bullets
+export function show_rule(){
+    //a rule is one line in the prompt files, so any enter turns into a space
+    const rule = rule_input.value.trim().replaceAll("\n", " ");
+
+    let rule_mark = "- ";
+
+    if(rule_type.value === "generator"){
+        rule_mark = "N. ";
+    }
+
+    rule_text.textContent = "    " + rule_mark + rule;
+
+    rule_output.hidden = rule === "";
+
+    rule_copy.textContent = "Copy";
+}
+
+
+//*****BOX BUTTONS*****
+//shows the page of the clicked tab in the box and hides the other one
+export function show_box_page(event){
+    const clicked_tab = event.target.closest(".tab");
+
+    //clicked the gap between the tabs
+    if(clicked_tab === null){
+        return;
+    }
+
+    for(let i = 0; i < box_tabs.length; i++){
+        const is_picked = box_tabs[i] === clicked_tab;
+
+        box_tabs[i].classList.toggle("is-active", is_picked);
+
+        box_tabs[i].setAttribute("aria-selected", String(is_picked));
+
+        document.getElementById(box_tabs[i].dataset.page).hidden = !is_picked;
+    }
+}
+
+//puts the example or rule of the clicked copy button on the clipboard exactly as shown
 export async function copy_example(event){
     const copy_button = event.target.closest("button");
 
