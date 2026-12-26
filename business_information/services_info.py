@@ -1,11 +1,12 @@
 
 #FSA Services
-fsa_services_list: list[str] = ["window tint", "vinyl wrap", "clear paint protection film(PPF)", "colored paint protection film(Color PPF)"]
+fsa_services_list: list[str] = ["window tint", "vinyl wrap", "clear paint protection film(PPF)", "colored paint protection film(Color PPF)", "ceramic coating"]
 fsa_services_standards: dict[str, str] = {
         "window_tint" : "any vehicle wanting to get there windows tinted\nAny vehicle wanting to get removal of window tint\nAny person asking questions or quotes about window tint",
         "vinly_wrap" : "any coupe, sedans, trucks, or suvs wanting to get a single color vinyl wrap on there road_legal vehicle", 
         "clear_PPF" : "any coupes, sedans, trucks, or suvs wanting to get a clear paint protection film applied on their full vehicle, full frontal vehicle, windshield, or impact protection specfifc spots",
-        "color_PPF" : "any coupes, sedans, trucks, or suvs wanting to get a single color paint protection film applied to their full vehicle, not parts"
+        "color_PPF" : "any coupes, sedans, trucks, or suvs wanting to get a single color paint protection film applied to their full vehicle, not parts",
+        "ceramic_coating" : "any coupes, sedans, trucks, or suvs wanting to get a ceramic coating applied to the paint of their full vehicle"
 }
 fsa_services_note: str = f"""
     # FSA Services Defined:

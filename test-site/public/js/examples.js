@@ -43,6 +43,7 @@ const ANALYZER_CODES = [
     {"code": "s_p_1", "name": "vinyl wrap"},
     {"code": "s_p_2", "name": "clear ppf"},
     {"code": "s_p_3", "name": "colored ppf"},
+    {"code": "s_p_4", "name": "ceramic coating"},
     {"code": "c_s_0", "name": "commercial vehicle wrap"},
     {"code": "c_s_1", "name": "vinyl wrap removal"},
     {"code": "c_s_2", "name": "multi color vinyl wrap"},

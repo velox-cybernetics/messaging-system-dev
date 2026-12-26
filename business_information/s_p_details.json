@@ -87,5 +87,23 @@
         "included": "washing and prepping the paint before the film goes on",
         "warranty": "10 year warranty on the film, covers yellowing, cracking, peeling and bubbling",
         "turnaround_time": "about 4 to 6 days"
+    },
+    "s_p_4": {
+        "service_name": "ceramic coating",
+        "description": "a liquid ceramic coating that hardens into a clear layer over the paint, adds a deep shine, makes water and dirt slide off, and protects the paint from uv, stains and bird droppings, but not from rock chips",
+        "ceramic_coating_tiers": {
+            "car" : {
+                "price": "$999",
+                "covers": "the full body on a coupe or sedan"
+            },
+            "suv_truck" : {
+                "price": "$1199",
+                "covers": "the full body on an suv or truck"
+            }
+        },
+        "options": "a gloss finish that adds shine to regular paint, or a matte finish made for matte paint, the finish does not change the price",
+        "included": "washing and polishing the paint before the coating goes on",
+        "warranty": "5 year warranty on the coating, covers fading, peeling and losing its shine",
+        "turnaround_time": "about 1 to 2 days"
     }
 }

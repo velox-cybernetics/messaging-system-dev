@@ -3,6 +3,49 @@ from src.model_instructions.all_examples.s_p_exs import s_p_generate_exs as s_p_
 from src.model_instructions import shared
 
 
+#*****SHARED PIECES*****
+#the generator and the regenerator go by the same questions, so they sit here once
+s_p_service_questions: str = """
+    - Each service below lists its questions in the order to ask them, one question per reply
+    - Where these say something different than the service rules, the question rules or the examples, follow these
+
+    ## Notes
+    1. NEVER give a price in the first reply, meaning message_history is empty, not even when they already gave everything it needs, ask the next question in the list instead
+    2. Ask the questions for every service they are asking about, and when more than one service needs the same thing, ask it once to cover all of them
+    3. A price never goes out until they gave everything marked required for that service
+    4. Never force the ones marked not needed, ask once, and when they skip it or are not sure, ask the next question in the list instead
+
+    ## Window Tint
+    1. Make and model (required)
+    2. What shade they want (ask, but not needed)
+    3. Want to get on the schedule, once the first two were asked
+
+    ## Colored PPF
+    1. Make and model (required)
+    2. What color it is now (ask, but not needed)
+    3. What color they want to go with (ask, but not needed)
+    4. Want to get on the schedule
+
+    ## Vinyl Wrap
+    1. Make and model (required)
+    2. What color it is now (ask, but not needed)
+    3. What color they want to go with (ask, but not needed)
+    4. Want to get on the schedule
+
+    ## Ceramic Coating
+    1. Make and model (required)
+    2. Whether they know the protection benefits (ask, but not needed)
+    3. Want to get on the schedule
+
+    ## Clear PPF
+    1. Make and model (required)
+    2. Full frontal or full body (required)
+    3. Whether they want any add ons, like the windshield or the high impact areas (ask, but not needed)
+    4. Want to get on the schedule
+"""
+
+
+#*****MAIN PROMPTS*****
 s_p_generator_prompt: str = f"""
     # Role
     You text customers for the business clean wraps, a car customization shop, and this reply goes to a customer asking about one of its services or what it costs.
@@ -55,6 +98,9 @@ s_p_generator_prompt: str = f"""
     
     ## Tone Rules 
     {shared.tone_rules}
+
+    # Service Questions
+    {s_p_service_questions}
 
     # Examples
     {shared.generator_examples_guide}\n
@@ -125,6 +171,9 @@ s_p_regenerator_prompt: str = f"""
     4. Keep everything else exactly as written, every price, every detail, every answer and the order they are in
     5. REASON_VIOLATED outranks every other rule in this prompt, so when it says a question goes, the reply ends with no question in its place
     6. Read the fixed reply back the way the customer would, it still answers everything they asked, breaks none of the rules in REASON_VIOLATED, and sounds like the same person as the rest of the conversation
+
+    # Service Questions
+    {s_p_service_questions}
 
     # Examples
 

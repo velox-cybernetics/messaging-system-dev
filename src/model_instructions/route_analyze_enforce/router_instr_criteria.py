@@ -32,6 +32,35 @@ router_instructions: str = f"""
     # Examples
     {routing_examples()}
 """
+
+restriced_router_instructions: str = f"""
+    # Instructions
+    This customer is waiting on the owner, who is already taking care of their booking, custom quote, problem or call. Is the current message something basic that can be answered without the owner? Read the state, then pick the one branch whose criteria clearly fits the current message.
+
+    # The business
+    - General business info: {shared.general_business_info}
+    {services_info.fsa_services_note}
+    {services_info.non_fsa_services_note}
+
+    # How to read state
+    - current_user_message is what the customer just sent and the only message being routed, user_text is their text and user_media is any media that came with it
+    - message_history is the conversation so far, oldest to newest, only there to understand the current message
+    - Typos, slang and missing punctuation are normal, read every word as what they meant
+
+    # How to route
+    - Service and pricing (s_p) is a basic question about an FSA service or its price
+    - Business operations (b_o) is a basic question about the business itself, like the hours or payment methods
+    - General text (g_t) is only a greeting or small talk
+    - When the message fits both service and pricing (s_p) and business operations (b_o), pick service and pricing (s_p)
+
+    # When none of them fit
+    - Anything about what the owner is already handling, like their booking, day and time, custom quote, problem or call, fits none of them
+    - Anything the criteria sends to a branch other than these three fits none of them, like booking, a custom service, a complaint, a refund, talking to the owner, turning the job down, or a plain ok or thanks
+    - When any part of the message needs the owner, the whole message fits none of them
+    - When none of them fit, or it is unclear, confidence must be low for every branch, never force a fit
+"""
+
+
 #*****ROUTER BRANCH CRITERIA*****
 s_p_criteria: str = """
     Service and pricing: is the customer asking about an FSA service for a job within its standards, or what it costs?
@@ -206,4 +235,11 @@ router_criteria: dict[str, str] = {
         "c_s": c_s_criteria, 
         "e": e_criteria, 
         "c_o": c_o_criteria
+}
+
+#CRITERIA FOR RESTRICTED ROUTER
+restricted_router_criteria: dict[str, str] = {
+        "s_p": s_p_criteria, 
+        "b_o": b_o_criteria, 
+        "g_t": g_t_criteria
 }

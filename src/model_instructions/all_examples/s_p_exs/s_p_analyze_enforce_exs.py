@@ -36,6 +36,15 @@ s_p_3_analyzer_examples: str = """
 
 """
 
+#ceramic coating, s_p_4
+s_p_4_analyzer_examples: str = """
+    Ex 1:
+    State = {"current_user_message": {"user_text": "how much to get my 2021 camry ceramic coated?"}, "message_history": {}}
+    True
+    Why: asks the price of ceramic coating
+
+"""
+
 def s_p_analyzer_criteria_examples(n: int) -> str:
     if(n == 0):
         return s_p_0_analyzer_examples
@@ -45,6 +54,8 @@ def s_p_analyzer_criteria_examples(n: int) -> str:
         return s_p_2_analyzer_examples
     elif(n == 3):
         return s_p_3_analyzer_examples
+    elif(n == 4):
+        return s_p_4_analyzer_examples
     else:
         return ""
 
