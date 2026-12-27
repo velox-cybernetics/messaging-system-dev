@@ -1,4 +1,3 @@
-
 #FSA Services
 fsa_services_list: list[str] = ["window tint", "vinyl wrap", "clear paint protection film(PPF)", "colored paint protection film(Color PPF)", "ceramic coating"]
 fsa_services_standards: dict[str, str] = {
@@ -41,5 +40,3 @@ non_fsa_services_note: str = f"""
     - that are defined within the standards as such:\n{non_fsa_services_standards}
     - NON-FSA Services are also any service that is a FSA_Service, NOT DEFINED WITHIN ITS STANDARDS
 """
-
-

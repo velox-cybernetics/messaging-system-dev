@@ -7,8 +7,7 @@ general_business_info: dict[str, str] = {
         "field_of_work" : "the business is a car customaztion shop", 
         "waiting_area" : "there is a waiting area, with cushioned seats and coffee makers", 
         "years_in_business" : "the business has been doing business since 2012", 
-        "payment_methods" : "accept all, and do finacing through affirm",
-        "business_hours": "monday to friday 9am to 6pm, saturday 10am to 4pm, closed on sunday", 
+        "payment_methods" : "accept all, and do finacing through affirm"
 }
 
 #every service in plain words, so a reply never says no to a job the shop does

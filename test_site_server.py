@@ -1,14 +1,10 @@
-from fastapi import FastAPI, Request
 from fastapi.middleware.cors import  CORSMiddleware
-import uvicorn, asyncio 
+from fastapi import FastAPI, Request
+import uvicorn, asyncio, messaging_system, json
 
-from src.core import the_system
+from contextlib import asynccontextmanager
+from src.core import the_system, state_ready_system
 
-app = FastAPI()
-
-#enable CORs with CORSMiddleware, so that POSTs from the test-site can be accepted by this server from there. 
-#its done by passing in, allow_origins=["*"], which lets this server accept POSTs from any site, and thus also test-site
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["POST", "OPTIONS"], allow_headers=["Content-Type"])
 
 #dict to keep of tasks for current ids
 id_task_dict: dict[str, asyncio.Task] = {}
@@ -17,6 +13,27 @@ id_task_dict: dict[str, asyncio.Task] = {}
 message_batch_dict: dict[str, list] = {}
    
 BATCH_TIME: int = 30
+
+
+#*****BOOT FUNCTION*****
+@asynccontextmanager 
+async def boot(app):
+    boot_tasks: list[asyncio.Task] = []
+
+    #pending state check
+    for key in messaging_system.redis_log.redis_client.keys("pending_state_*"):
+        state_str: str = messaging_system.redis_log.read_value(key) or ""
+        state_dict: dict = json.loads(state_str) 
+        id: str = key.removeprefix("pending_state_")
+        
+        #start task on own thread then append to keep track
+        boot_tasks.append(asyncio.create_task(asyncio.to_thread(state_ready_system, state_dict, id, "test_site")))
+    yield
+
+app = FastAPI(lifespan=boot)
+#enable CORs with CORSMiddleware, so that POSTs from the test-site can be accepted by this server from there. 
+#its done by passing in, allow_origins=["*"], which lets this server accept POSTs from any site, and thus also test-site
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["POST", "OPTIONS"], allow_headers=["Content-Type"])
 
 #the batch funciton
 async def batch(id: str):
