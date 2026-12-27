@@ -85,7 +85,7 @@ def general_text_branch(state: dict, id: str, channel: str) -> None:
 
 
 
-
+#*****MAIN ROUTE RESULTS TO BRANCH*****
 def route_to_branch(route_result: str, state: dict, id: str, channel: str) -> None:
     #******FSA BRANCHES******
     #services and pricing
@@ -224,38 +224,34 @@ def restricted_check(messaging_batch: list, id: str, channel: str, bizz_tz: str)
 
         return None
 
-
+#checker_restriced check
 def checker_check(messaging_batch: list, id: str, channel: str, bizz_tz: str) -> None:
     #******STATE CHECK******
     checker_restricted: str | None = ms.redis_log.read_value(f"checker_restricted_{id}")
          
     #CHECKER RESTRICTED CHECK
     if(checker_restricted is not None):
-        system_response: str | None = ms.redis_log.read_value(f"response_for_{id}")
-        #if there is a response in the system_response log, then send that, and unrestrict
-        if(system_response is not None):
-            ms.state_create(messaging_batch, channel, id, bizz_tz)#create state to keep msg_history consistent
-            ms.redis_log.delete_value(f"checker_restricted_{id}")#remove user from the checker_restricted state
-            
-            #send reply and remove response sent 
-            ms.send_reply(system_response, id, channel)
-            ms.redis_log.delete_value(f"response_for_{id}")
+        print(f"User {id} is in checker_restricted state, and waiting on response plus system update, skipping")#notify
 
-            return None
-        #if no response in there notify the dev user messaged in again
-        else:
-            print(f"User {id} is in checker_restricted state, and waiting on response plus system update, skipping")#notify
+        #create state to keep msg_history consistent
+        ms.state_create(messaging_batch, channel, id, bizz_tz)
 
-            ms.state_create(messaging_batch, channel, id, bizz_tz)#create state to keep msg_history consistent
-            ms.redis_log.redis_write_msg(f"system_response_{id}", "")#write a empty msg for a consistent msg_history
-            
-            ms.redis_log.delete_value(f"pending_state_{id}")
-            ms.dev_send_discord(f"{id} still needs response and update!", id)#send dev hil 
-            return None 
+        #write a empty msg for a consistent msg_history
+        ms.redis_log.redis_write_msg(f"system_response_{id}", "")
+        
+        #remove from pending state since creating state wrote it 
+        ms.redis_log.delete_value(f"pending_state_{id}")
+
+        #notify dev messaged in again
+        ms.dev_send_discord(f"{id} still needs response and update!", id)
+        return None 
+
 def spam_check(messaging_batch: list, id: str, channel: str) -> None: 
     #*****SPAM CHECK******
     user_msg: dict = ms.user_message_create(messaging_batch, channel, id) or {}
     user_text: str = user_msg.get("user_text") or ""
     is_spam: bool = ms.spam_checker(user_text)
+
     if(is_spam):
-        return None #skip
+        return None 
+
