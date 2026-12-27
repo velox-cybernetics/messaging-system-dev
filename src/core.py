@@ -29,9 +29,7 @@ def the_system(messaging_batch: list, channel: str, id: str) -> None:
     #******ROUTE TO BRANCH******
     bf.route_to_branch(route_result, state, id, channel)
 
-
-
-def state_ready_system(state: dict, id: str, channel: str) -> None:         
+def process_state(state: dict, id: str, channel: str) -> None:         
     restricted_user: str | None = ms.redis_log.read_value(f"restricted_{id}")
     checker_restricted: str | None = ms.redis_log.read_value(f"checker_restricted_{id}")
     

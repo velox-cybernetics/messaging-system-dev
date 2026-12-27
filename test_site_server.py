@@ -3,68 +3,31 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 
 import uvicorn, asyncio, messaging_system, json
-from src.core import the_system, state_ready_system
+from src.core import the_system, process_state
 
 #*****BATCH DICTS*****
 #dict to keep of tasks for current ids
 id_task_dict: dict[str, asyncio.Task] = {}
 #dict to store a list of text and attachments, for a particular id
 message_batch_dict: dict[str, list] = {}
-   
-#the batch funciton
-async def batch(id: str):
-    batch_time: int = 30
-    #begin the clock for the current id 
-    #use await since reset if recall for same id
-    await asyncio.sleep(batch_time) 
-    
-    print(f"CURRENT MESSAGE BATCH PROCESSING:\n{message_batch_dict[id]}")
-    
-    #create batch to send for the particular id
-    message_batch: list = message_batch_dict[id] 
-    
-    #remove the data for the particular id, after batch created
-    del id_task_dict[id]
-    del message_batch_dict[id]
-    messaging_system.redis_log.delete_value(f"message_batch_{id}")
 
-    #call function to process the message_batch by using: await asyncio.to_thread(run_system, mams_args)
-    #to create a worker thread for the current id to process the message without ever stopping the program 
-    await asyncio.to_thread(the_system, message_batch, "test_site", id)
+CHANNEL: str = "test_site"
+BATCH_TIME: int = 30
 
 #*****BOOT FUNCTION*****
 @asynccontextmanager 
 async def boot(app):
     boot_tasks: list[asyncio.Task] = []
-
-    #pending state check
-    for key in messaging_system.redis_log.redis_client.keys("pending_state_*"):
-        state_str: str = messaging_system.redis_log.read_value(key) or ""
-        state_dict: dict = json.loads(state_str) 
-        id: str = key.removeprefix("pending_state_")
-        
-        #create the task on its own thread so system can keep running, and save it so does not go away after 
-        boot_tasks.append(asyncio.create_task(asyncio.to_thread(state_ready_system, state_dict, id, "test_site")))
-
-    #checker_restricted check
-    for key in messaging_system.redis_log.redis_client.keys("checker_restricted_*"):
-        #check for if system response to send is written in db and grab id
-        system_response: str = messaging_system.redis_log.read_value(f"system_response_to_send_{id}") or ""
-        id: str = key.removeprefix("checker_restriced_")
-        
-        #if it is there, send it out and unrestrict, since that assumes system info updated and system is good to take over again 
-        if(system_response != ""):
-            messaging_system.send_reply(system_response, id, "test_site")
-            messaging_system.redis_log.delete_value(key)
     
-    #batch check
-    for key in messaging_system.redis_log.redis_client.keys("message_batch_*"):
-        message_batch_str: str = messaging_system.redis_log.read_value(key) or ""
-        message_batch_list: list = json.loads(message_batch_str)
-        id: str = key.removeprefix("message_batch_")
-  
-        message_batch_dict[id] = message_batch_list
-        id_task_dict[id] = asyncio.create_task(batch(id))
+    #recover any states that were processing
+    messaging_system.pending_state_recover(process_state, boot_tasks, CHANNEL)
+    
+    #check the checker_restricted states 
+    messaging_system.checker_restricted_check(CHANNEL)
+    
+    #message batch recover
+    messaging_system.message_batch_recover(message_batch_dict, id_task_dict, the_system, BATCH_TIME, CHANNEL)
+
     yield
 
 #create app
@@ -100,7 +63,7 @@ async def test_site_webhook(request: Request):
         
         #*****BEGIN TASK FOR NEW ID*****
         #begin task for the current id, and thus start the clock of time BATCH_TIME
-        id_task_dict[id] = asyncio.create_task(batch(id))
+        id_task_dict[id] = asyncio.create_task(messaging_system.process_batch(id, message_batch_dict, id_task_dict, the_system, BATCH_TIME, CHANNEL))
 
     #ids that are in countdown
     else:
@@ -117,7 +80,7 @@ async def test_site_webhook(request: Request):
         #cancel task
         id_task_dict[id].cancel()
         #start task again
-        id_task_dict[id] = asyncio.create_task(batch(id))
+        id_task_dict[id] = asyncio.create_task(messaging_system.process_batch(id, message_batch_dict, id_task_dict, the_system, BATCH_TIME, CHANNEL))
 
 if(__name__ == "__main__"):
     uvicorn.run(app, port=8000)
