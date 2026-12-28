@@ -196,7 +196,7 @@ def route_to_branch(route_result: str, state: dict, id: str, channel: str) -> No
 
 
 #******STATE CHECKS******
-def restricted_check(messaging_batch: list, id: str, channel: str, bizz_tz: str) -> None:
+def restricted_check(messaging_batch: list, id: str, channel: str, bizz_tz: str) -> bool:
     #******STATE CHECK******
     restricted_user: str | None = ms.redis_log.read_value(f"restricted_{id}")
         
@@ -220,12 +220,12 @@ def restricted_check(messaging_batch: list, id: str, channel: str, bizz_tz: str)
         else:
             ms.redis_log.redis_write_msg(f"system_response_{id}", "")#write val to ensure consistent message history
             ms.redis_log.delete_value(f"pending_state_{id}")
-            return None
 
-        return None
+        return True
+    return False
 
 #checker_restriced check
-def checker_check(messaging_batch: list, id: str, channel: str, bizz_tz: str) -> None:
+def checker_check(messaging_batch: list, id: str, channel: str, bizz_tz: str) -> bool:
     #******STATE CHECK******
     checker_restricted: str | None = ms.redis_log.read_value(f"checker_restricted_{id}")
          
@@ -244,14 +244,18 @@ def checker_check(messaging_batch: list, id: str, channel: str, bizz_tz: str) ->
 
         #notify dev messaged in again
         ms.dev_send_discord(f"{id} still needs response and update!", id)
-        return None 
 
-def spam_check(messaging_batch: list, id: str, channel: str) -> None: 
+        return True
+
+    return False
+
+def spam_check(messaging_batch: list, id: str, channel: str) -> bool: 
     #*****SPAM CHECK******
     user_msg: dict = ms.user_message_create(messaging_batch, channel, id) or {}
     user_text: str = user_msg.get("user_text") or ""
     is_spam: bool = ms.spam_checker(user_text)
 
     if(is_spam):
-        return None 
+        return True
+    return False
 

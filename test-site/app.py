@@ -12,6 +12,8 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 from fastapi.sse import EventSourceResponse
 
+from helpers import customer, example_push
+
 
 #*****SETTINGS*****
 #upstash rest login, same two names the systems use
@@ -32,6 +34,14 @@ TEST_ID_PATTERN: str = r"test_[0-9a-f]{32}"
 #*****ID KEYS*****
 #every redis key kept for an id, the id goes on the end, saved_replies_ is the sites own and the rest are the systems
 ID_KEYS: list[str] = ["user_message_", "system_response_", "previous_conversation_summary_", "pending_state_", "pending_pics_", "restricted_", "checker_restricted_", "saved_replies_"]
+
+
+#*****EXAMPLES*****
+#same types the example box has
+EXAMPLE_TYPES: list[str] = ["route", "analyzer", "response", "enforcer", "regen"]
+
+#like s_p, s_p_0 or c_s_aa, it ends up in a github path so nothing else gets through
+EXAMPLE_CODE_PATTERN: str = r"[a-z]{1,3}(_[a-z]{1,3}){0,2}(_[0-9]{1,2})?"
 
 
 #*****FILES*****
@@ -243,6 +253,123 @@ async def user_messages_hook(id: str):
     return {"user_messages": user_messages}
 
 
+#*****TESTING*****
+#receives POST requests from a running test, the model writes the customers next text off the script and what the system said last
+async def test_message_hook(request: Request):
+    #*****CHECKS*****
+    if(REDIS_URL == "" or REDIS_TOKEN == "" or customer.OPENROUTER_API_KEY == ""):
+        return JSONResponse({"error": "OPENROUTER_API_KEY, UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN isn't set on the site."}, status_code=503)
+
+    body: dict = await request.json()
+
+    id: str = str(body.get("id", ""))
+
+    if(re.fullmatch(TEST_ID_PATTERN, id) is None):
+        return JSONResponse({"error": "only test ids get a customer"}, status_code=400)
+
+    #the model costs money and the site is public, so it only writes for ids the system has really heard from
+    logged_keys: int = await redis_command(["EXISTS", f"user_message_{id}", f"previous_conversation_summary_{id}"])
+
+    if(logged_keys == 0):
+        return JSONResponse({"error": "the system never logged a message from this id"}, status_code=400)
+
+
+    #*****WRITE*****
+    try:
+        customer_text: str = await customer.write_customer_message(body["conversation"], body["script"], body["next_message"], body["settings"])
+
+    #the reason goes back to the page, so it shows in the chat right where the test stopped
+    except RuntimeError as error:
+        print(error)
+
+        return JSONResponse({"error": str(error)}, status_code=502)
+
+    return {"text": customer_text}
+
+#receives POST requests from a running test every few seconds, hands back whatever the system did since the last one
+async def test_update_hook(id: str):
+    if(REDIS_URL == "" or REDIS_TOKEN == ""):
+        return JSONResponse({"error": "UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN isn't set on the site."}, status_code=503)
+
+    if(re.fullmatch(TEST_ID_PATTERN, id) is None):
+        return JSONResponse({"error": "only test ids can be read"}, status_code=400)
+
+
+    #*****REPLIES*****
+    #counted before taking the replies, a reply is always sent before its logged, so a new count means its reply is already here
+    responses_logged: int = await redis_command(["LLEN", f"system_response_{id}"])
+
+    saved_packets: list[str] | None = await redis_command(["LPOP", f"saved_replies_{id}", "100"])
+
+    packets: list[dict] = []
+
+    if(saved_packets is not None):
+        for saved_packet in saved_packets:
+            packets.append(json.loads(saved_packet))
+
+
+    #*****HILS*****
+    #the pending state is there while the system is working on a reply
+    restricted, checker_restricted, pending_state = await redis_command(["MGET", f"restricted_{id}", f"checker_restricted_{id}", f"pending_state_{id}"])
+
+    #only the hils that dont show in the info of a reply, the page spots the rest by their branch
+    hils: list[str] = []
+
+    #a 1 means custom services got its pics, the other branches write user_restricted
+    if(restricted == '"1"'):
+        hils.append("custom job")
+
+    if(checker_restricted is not None):
+        hils.append("checker_restricted, needs the dev")
+
+    return {"packets": packets, "hils": hils, "responses_logged": responses_logged, "pending": pending_state is not None}
+
+
+#*****EXAMPLES IN*****
+#receives POST requests from the example box, adds the example to the systems files and pushes it to github
+async def push_example_hook(request: Request):
+    #*****CHECKS*****
+    if(REDIS_URL == "" or REDIS_TOKEN == "" or example_push.GITHUB_TOKEN == ""):
+        return JSONResponse({"error": "GITHUB_TOKEN, UPSTASH_REDIS_REST_URL or UPSTASH_REDIS_REST_TOKEN isn't set on the site"}, status_code=503)
+
+    body: dict = await request.json()
+
+    id: str = str(body.get("id", ""))
+
+    example_type: str = str(body.get("type", ""))
+
+    code: str = str(body.get("code", ""))
+
+    if(re.fullmatch(TEST_ID_PATTERN, id) is None):
+        return JSONResponse({"error": "only test chats can push"}, status_code=400)
+
+    if(example_type not in EXAMPLE_TYPES):
+        return JSONResponse({"error": "no such example type"}, status_code=400)
+
+    #info never made it to the page, so nobody knows which branch wrote the reply
+    if(re.fullmatch(EXAMPLE_CODE_PATTERN, code) is None):
+        return JSONResponse({"error": "no branch logged for this reply"}, status_code=400)
+
+    #the site is public and this writes to the system, so it only pushes for ids the system has really heard from
+    logged_keys: int = await redis_command(["EXISTS", f"user_message_{id}", f"previous_conversation_summary_{id}"])
+
+    if(logged_keys == 0):
+        return JSONResponse({"error": "the system never logged a message from this id"}, status_code=400)
+
+
+    #*****PUSH*****
+    try:
+        file_path, number = await example_push.push_example(example_type, code, str(body["text"]))
+
+    #the reason goes back to the page, so it shows on the button
+    except RuntimeError as error:
+        print(f"EXAMPLE PUSH: {error}")
+
+        return JSONResponse({"error": str(error)}, status_code=502)
+
+    return {"file": file_path, "number": number}
+
+
 #*****ROUTES*****
 #hands back a dict or a jsonresponse, so no response model
 app.add_api_route("/api/webhook/chats/messages", reply_hook, methods=["POST"], response_model=None)
@@ -256,3 +383,9 @@ app.add_api_route("/api/file/{file_key}", file_hook, methods=["GET"], response_m
 app.add_api_route("/api/reset", reset_hook, methods=["POST"], response_model=None)
 
 app.add_api_route("/api/user_messages", user_messages_hook, methods=["GET"], response_model=None)
+
+app.add_api_route("/api/test_message", test_message_hook, methods=["POST"], response_model=None)
+
+app.add_api_route("/api/test_update", test_update_hook, methods=["POST"], response_model=None)
+
+app.add_api_route("/api/push_example", push_example_hook, methods=["POST"], response_model=None)

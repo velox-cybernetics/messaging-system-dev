@@ -12,9 +12,12 @@ BUSINESS_TZ: str = "America/Los_Angeles"
 #******the system*****
 def the_system(messaging_batch: list, channel: str, id: str) -> None: 
     #*****STATE CHECKS***** 
-    bf.restricted_check(messaging_batch, id, channel, BUSINESS_TZ)
-    bf.checker_check(messaging_batch, id, channel, BUSINESS_TZ)
-    bf.spam_check(messaging_batch, id, channel)
+    if(bf.checker_check(messaging_batch, id, channel, BUSINESS_TZ)):
+        return None
+    if(bf.restricted_check(messaging_batch, id, channel, BUSINESS_TZ)):
+        return None
+    if(bf.spam_check(messaging_batch, id, channel)):
+        return None
 
     #******FORM STATE******
     state: dict = ms.state_create(messaging_batch, channel, id, BUSINESS_TZ)    

@@ -1,7 +1,9 @@
 //*****IMPORTS*****
 import * as examples from "./examples.js";
 import * as messaging from "./messaging.js";
+import * as scripts from "./scripts.js";
 import * as settings from "./settings.js";
+import * as testing from "./testing.js";
 
 
 //*****PAGE PARTS*****
@@ -12,9 +14,11 @@ const panels = document.querySelectorAll(".panel");
 
 
 //*****TABS*****
-//shows the page of the clicked tab and hides the other one
+//shows the page of the clicked tab and hides the others
 function show_tab(event){
     const picked = event.currentTarget.dataset.tab;
+
+    examples.stop_picking();
 
     for(let i = 0; i < tab_buttons.length; i++){
         const is_picked = tab_buttons[i].dataset.tab === picked;
@@ -62,14 +66,14 @@ document.getElementById("reset-button").addEventListener("click", examples.stop_
 
 document.getElementById("reset-button").addEventListener("click", messaging.reset_conversation);
 
-document.getElementById("example-button").addEventListener("click", examples.toggle_picking);
+document.getElementById("example-button").addEventListener("click", examples.pick_from_messaging);
 
 document.getElementById("thread").addEventListener("click", examples.pick_response);
 
 //typing or picking anything in the box redraws the example
 document.getElementById("example-page").addEventListener("input", examples.show_example);
 
-document.getElementById("example-output").addEventListener("click", examples.copy_example);
+document.getElementById("example-output").addEventListener("click", examples.push_example);
 
 document.getElementById("example-close").addEventListener("click", examples.close_box);
 
@@ -78,6 +82,26 @@ document.getElementById("box-tabs").addEventListener("click", examples.show_box_
 document.getElementById("rule-page").addEventListener("input", examples.show_rule);
 
 document.getElementById("rule-copy").addEventListener("click", examples.copy_example);
+
+
+//*****TESTING*****
+document.getElementById("script-button").addEventListener("click", scripts.open_script_picker);
+
+document.getElementById("script-input").addEventListener("change", scripts.add_scripts);
+
+document.getElementById("script-tray").addEventListener("click", scripts.remove_script);
+
+document.getElementById("test-menu").addEventListener("submit", testing.run_tests);
+
+document.getElementById("test-tabs").addEventListener("click", testing.pick_test);
+
+document.getElementById("hil-list").addEventListener("click", testing.show_hil);
+
+document.getElementById("kill-button").addEventListener("click", testing.kill_test);
+
+document.getElementById("test-example-button").addEventListener("click", testing.pick_from_test);
+
+document.getElementById("test-threads").addEventListener("click", examples.pick_response);
 
 
 //*****REPLY STREAM*****

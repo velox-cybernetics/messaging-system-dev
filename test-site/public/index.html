@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/css/base.css">
     <link rel="stylesheet" href="/css/messaging.css">
     <link rel="stylesheet" href="/css/examples.css">
+    <link rel="stylesheet" href="/css/testing.css">
     <script type="module" src="/js/main.js"></script>
 </head>
 <body>
@@ -21,6 +22,7 @@
 
         <nav class="tabs" role="tablist" aria-label="Pages">
             <button type="button" class="tab is-active" role="tab" aria-selected="true" aria-controls="messaging-panel" data-tab="messaging">Messaging</button>
+            <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="testing-panel" data-tab="testing">Testing</button>
             <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="settings-panel" data-tab="settings">Settings</button>
         </nav>
 
@@ -58,6 +60,83 @@
                 <textarea class="field compose-text" id="compose-text" rows="1" placeholder="Type a message" aria-label="Message"></textarea>
                 <button type="submit" class="button button-solid">Send</button>
             </form>
+        </section>
+
+
+        <!--*****TESTING*****-->
+        <section class="panel testing-panel" id="testing-panel" role="tabpanel" hidden>
+            <!--every hil from every test, newest on top, a click jumps to where it popped up-->
+            <aside class="hil-side" aria-label="Hils">
+                <p class="label hil-title">Hils</p>
+
+                <div class="hil-list" id="hil-list"></div>
+            </aside>
+
+            <div class="test-side">
+                <!--testing.js adds one tab per test after the menu one-->
+                <div class="tabs test-tabs" id="test-tabs" role="tablist" aria-label="Tests">
+                    <button type="button" class="tab is-active" id="menu-tab" role="tab" aria-selected="true">New test</button>
+                </div>
+
+
+                <!--*****TEST MENU*****-->
+                <form class="test-menu" id="test-menu">
+                    <div class="settings-block">
+                        <p class="label">Script</p>
+
+                        <pre class="script-format"># test name
+
+## message 1
+
+hello, how much is tint
+
+## message 2
+
+its a 2021 tesla model 3</pre>
+
+                        <div class="settings-row">
+                            <button type="button" class="button" id="script-button">Upload md</button>
+                            <input type="file" id="script-input" accept=".md" multiple hidden>
+                        </div>
+
+                        <!--picked scripts wait here till run, all of them start together-->
+                        <div class="tray" id="script-tray"></div>
+                    </div>
+
+                    <!--the values are the same names customer.py has a prompt for-->
+                    <div class="settings-block">
+                        <p class="label">Customer</p>
+
+                        <label class="check-label"><input type="checkbox" value="troubled"><span>Troubled, stressed and hard to please</span></label>
+                        <label class="check-label"><input type="checkbox" value="no_tech"><span>Lacks tech, links and apps confuse them</span></label>
+                        <label class="check-label"><input type="checkbox" value="hates_ai"><span>Hates ai, wants a real person</span></label>
+                        <label class="check-label"><input type="checkbox" value="no_cars"><span>Lacks cars, doesn't know the words for things</span></label>
+                    </div>
+
+                    <button type="submit" class="button button-solid">Run</button>
+
+                    <p class="menu-note" id="menu-note" role="status"></p>
+                </form>
+
+
+                <!--*****TEST CHAT*****-->
+                <!--from the customers side, same as the messaging tab, every test keeps its own thread in here-->
+                <div class="test-view" id="test-view" hidden>
+                    <div class="conversation">
+                        <p>Conversation <span class="conversation-id" id="test-id"></span></p>
+
+                        <p class="conversation-note" id="test-note" role="status"></p>
+
+                        <button type="button" class="icon-button" id="test-example-button" title="Create example" aria-label="Create example" aria-pressed="false">
+                            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 2H3v12h10V6M12 1v6M9 4h6M5.5 8h5M5.5 11h5"/></svg>
+                        </button>
+
+                        <button type="button" class="button button-solid kill-button" id="kill-button" title="Stop this test right where it is">Kill</button>
+                    </div>
+
+                    <div class="test-threads" id="test-threads"></div>
+                </div>
+            </div>
         </section>
 
 
@@ -128,6 +207,16 @@
             <div class="example-fields" id="response-fields" hidden>
                 <label class="label" for="example-reply">Reply</label>
                 <textarea class="field example-reply" id="example-reply" rows="3" placeholder="What the reply should have been"></textarea>
+
+                <!--custom services has 3 generators, so this only shows for its replies-->
+                <div class="example-fields" id="c-s-fields" hidden>
+                    <label class="label" for="c-s-prompt">Which c_s reply</label>
+                    <select class="field" id="c-s-prompt">
+                        <option value="aa">aa, asks for a pic the first time</option>
+                        <option value="ar">ar, asks for the pic again</option>
+                        <option value="arh">arh, got the pic</option>
+                    </select>
+                </div>
             </div>
 
             <!--one row per code, examples.js fills these in-->
@@ -150,7 +239,7 @@
                 <input class="field" type="text" id="regen-reason" placeholder="Why this fix" autocomplete="off">
             </div>
 
-            <!--one block with its own copy button per example-->
+            <!--one block with its own push button per example-->
             <div class="example-fields" id="example-output" hidden></div>
         </div>
 

@@ -312,6 +312,10 @@ button, input, textarea {
         display: none;
     }
 
+    .top-bar .tab {
+        padding: 0 8px;
+    }
+
     .settings-panel {
         padding: 28px 16px;
     }

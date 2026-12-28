@@ -1,0 +1,221 @@
+/*****TESTING*****/
+/*hils down the left, the menu or a test chat next to them, wider than the other pages so the chat stays the same size*/
+.testing-panel {
+    --hil-width: 240px;
+    display: flex;
+    min-width: 0;
+    max-width: calc(var(--page-width) + var(--hil-width));
+}
+
+.test-side {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+
+/*****HILS*****/
+.hil-side {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: var(--hil-width);
+    border-right: 1px solid var(--line);
+}
+
+/*same height as the test tabs, so the lines meet*/
+.hil-title {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: 56px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+.hil-list {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 10px;
+    min-height: 0;
+    padding: 16px;
+    overflow-y: auto;
+}
+
+.hil-list:empty::before {
+    content: "Hils from the tests pop up here";
+    color: var(--muted);
+    font-size: 12px;
+}
+
+/*one hil, a click opens its test right where it popped up*/
+.hil {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: 2px;
+    padding: 10px 12px;
+    background: none;
+    border: 1px solid var(--line-bright);
+    color: var(--text);
+    font-size: 12px;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    animation: fade-up 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transition: border-color 0.15s ease;
+}
+
+.hil:hover {
+    border-color: var(--white);
+}
+
+.hil-test {
+    color: var(--white);
+    font-weight: 700;
+}
+
+.hil-spot {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+
+/*****TEST TABS*****/
+/*more tests than fit scroll sideways*/
+.test-tabs {
+    flex-shrink: 0;
+    align-self: auto;
+    height: 56px;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+.test-tabs .tab {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex-shrink: 0;
+    text-align: left;
+}
+
+/*sits inside the bar, the scroll would cut it off*/
+.test-tabs .tab::after {
+    bottom: 0;
+}
+
+.test-name {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.test-progress {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+}
+
+
+/*****TEST MENU*****/
+.test-menu {
+    flex: 1;
+    min-height: 0;
+    padding: 40px 24px;
+    overflow-y: auto;
+}
+
+/*what a md looks like*/
+.script-format {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font: inherit;
+    font-size: 12px;
+    white-space: pre-wrap;
+}
+
+/*picked scripts line up under the upload button*/
+.test-menu .tray {
+    padding: 4px 0 0;
+}
+
+.menu-note {
+    margin-top: 12px;
+    color: var(--white);
+    font-size: 12px;
+}
+
+
+/*****TEST CHAT*****/
+.test-view, .test-threads {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+/*the menu, the chat and every thread take turns, they set their own display so hidden needs a hand*/
+.test-view[hidden], .test-threads .thread[hidden] {
+    display: none;
+}
+
+/*no compose bar under this one, the customer texts by itself*/
+.test-threads .thread {
+    border-bottom: none;
+}
+
+/*fits the bar next to the icons*/
+.kill-button {
+    height: 32px;
+}
+
+/*who the customer is and how it ended, one line across the chat*/
+.test-mark {
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+/*right where a hil popped up*/
+.test-mark.is-hil {
+    padding: 6px 0;
+    border-top: 1px dashed var(--white);
+    border-bottom: 1px dashed var(--white);
+    color: var(--white);
+}
+
+
+/*****SMALL SCREENS*****/
+/*phones get the hils in a short strip on top*/
+@media (max-width: 600px) {
+    .testing-panel {
+        flex-direction: column;
+    }
+
+    .hil-side {
+        width: auto;
+        max-height: 30%;
+        border-right: none;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .hil-title {
+        height: 36px;
+    }
+
+    .test-side {
+        min-height: 0;
+    }
+
+    .test-menu {
+        padding: 28px 16px;
+    }
+}

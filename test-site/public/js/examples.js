@@ -3,10 +3,6 @@ import * as messaging from "./messaging.js";
 
 
 //*****PAGE PARTS*****
-const thread = document.getElementById("thread");
-
-const example_button = document.getElementById("example-button");
-
 const example_box = document.getElementById("example-box");
 
 const example_type = document.getElementById("example-type");
@@ -32,6 +28,12 @@ const regen_violated = document.getElementById("regen-violated");
 const regen_fixed = document.getElementById("regen-fixed");
 
 const regen_reason = document.getElementById("regen-reason");
+
+const example_page = document.getElementById("example-page");
+
+const c_s_fields = document.getElementById("c-s-fields");
+
+const c_s_prompt = document.getElementById("c-s-prompt");
 
 const example_output = document.getElementById("example-output");
 
@@ -72,14 +74,19 @@ const ENFORCER_RULES = [
 
 
 //*****STATE*****
-//true from the icon click till a response gets picked
-let picking = false;
+//the chat a response is being picked from, null when nothing is being picked
+let picking_chat = null;
 
 //state of the picked response, already written out the way the examples have it
 let state_text = "";
 
 //the reply the enforcer read, so the one from before any regen
 let first_reply = "";
+
+//id of the chat and the branch that wrote the picked response, they say where a pushed example goes
+let example_id = "";
+
+let example_branch = "";
 
 
 //*****CHECK ROWS*****
@@ -141,47 +148,56 @@ function clear_check_rows(fields, codes, picked_codes, picked_text){
 
 
 //*****PICKING*****
-//the icon starts picking, a second click calls it off
-export function toggle_picking(){
-    if(picking){
+//the icon on the messaging tab
+export function pick_from_messaging(){
+    toggle_picking(messaging.main_chat);
+}
+
+//starts picking in a chat, a second click on its icon calls it off
+export function toggle_picking(chat){
+    if(picking_chat !== null){
         stop_picking();
 
         return;
     }
 
-    if(messaging.system_responses.length === 0){
-        messaging.show_note("no response to pick yet");
+    if(chat.system_responses.length === 0){
+        messaging.show_note(chat, "no response to pick yet");
 
         return;
     }
 
-    picking = true;
+    picking_chat = chat;
 
-    thread.classList.add("is-picking");
+    chat.thread.classList.add("is-picking");
 
-    example_button.classList.add("is-active");
+    chat.example_button.classList.add("is-active");
 
-    example_button.setAttribute("aria-pressed", "true");
+    chat.example_button.setAttribute("aria-pressed", "true");
 
-    messaging.show_note("click a response");
+    messaging.show_note(chat, "click a response");
 }
 
-//back to a normal thread
+//back to a normal thread, leaving a chat calls this too so its always the one on screen being picked from
 export function stop_picking(){
-    picking = false;
+    if(picking_chat === null){
+        return;
+    }
 
-    thread.classList.remove("is-picking");
+    picking_chat.thread.classList.remove("is-picking");
 
-    example_button.classList.remove("is-active");
+    picking_chat.example_button.classList.remove("is-active");
 
-    example_button.setAttribute("aria-pressed", "false");
+    picking_chat.example_button.setAttribute("aria-pressed", "false");
 
-    messaging.show_note("");
+    messaging.show_note(picking_chat, "");
+
+    picking_chat = null;
 }
 
 //opens the box for the clicked response, any other click in the thread does nothing
 export function pick_response(event){
-    if(!picking){
+    if(picking_chat === null){
         return;
     }
 
@@ -194,22 +210,28 @@ export function pick_response(event){
 
     const index = Number(entry.dataset.index);
 
+    const chat = picking_chat;
+
     stop_picking();
 
     //no logged messages means no state, so no example
-    if(messaging.system_responses[index].user_messages.length === 0){
-        messaging.show_note("no state logged for that one");
+    if(chat.system_responses[index].user_messages.length === 0){
+        messaging.show_note(chat, "no state logged for that one");
 
         return;
     }
 
-    state_text = write_state(index);
+    state_text = write_state(chat.system_responses, index);
 
 
     //*****WHAT THE SYSTEM DID*****
-    const info = messaging.system_responses[index].info;
+    const info = chat.system_responses[index].info;
 
-    first_reply = messaging.system_responses[index].text;
+    first_reply = chat.system_responses[index].text;
+
+    example_id = chat.id;
+
+    example_branch = "";
 
     let analyzer_codes = [];
 
@@ -220,6 +242,8 @@ export function pick_response(event){
     //info can go missing, the example still works without it
     if(info !== null){
         first_reply = info.first_reply;
+
+        example_branch = info.branch;
 
         analyzer_codes = info.analyzer_codes;
 
@@ -232,6 +256,22 @@ export function pick_response(event){
                 violated += rule.name + " ";
             }
         }
+    }
+
+
+    //*****WHICH C_S REPLY*****
+    //only the first ask runs the analyzer, after that its got the pic or asks again, just a first guess so it can be changed
+    const user_messages = chat.system_responses[index].user_messages;
+
+    c_s_fields.hidden = example_branch !== "c_s";
+
+    c_s_prompt.value = "ar";
+
+    if(analyzer_codes.length > 0){
+        c_s_prompt.value = "aa";
+    }
+    else if(Object.keys(user_messages[user_messages.length - 1].user_media).length > 0){
+        c_s_prompt.value = "arh";
     }
 
 
@@ -291,8 +331,8 @@ function write_user_message(user_message){
 }
 
 //the state behind one response, written by hand since JSON.stringify leaves out the spaces the examples have
-function write_state(index){
-    const user_messages = messaging.system_responses[index].user_messages;
+function write_state(system_responses, index){
+    const user_messages = system_responses[index].user_messages;
 
     //the last logged message is the one it answered, everything before it is history
     const current = user_messages.length - 1;
@@ -317,8 +357,8 @@ function write_state(index){
         //*****ITS RESPONSE*****
         //i + 1 messages logged when it came in means it answered message i, some branches never reply so there may be none
         for(let j = 0; j < index; j++){
-            if(messaging.system_responses[j].user_messages.length === i + 1){
-                history_text += ', "system_response_' + i + '": ' + JSON.stringify(messaging.system_responses[j].text);
+            if(system_responses[j].user_messages.length === i + 1){
+                history_text += ', "system_response_' + i + '": ' + JSON.stringify(system_responses[j].text);
             }
         }
     }
@@ -328,19 +368,21 @@ function write_state(index){
 
 
 //*****EXAMPLE BOX*****
-//adds one finished example with its own copy button, the title says where it goes
-function add_example(title, answer_lines){
+//adds one finished example with its own push button, the code on the button says where it goes
+function add_example(title, code, answer_lines){
     const block = messaging.make_element("div", "example-block", "");
 
-    const copy_button = messaging.make_element("button", "button button-solid", "Copy");
+    const push_button = messaging.make_element("button", "button button-solid", "Push");
 
-    copy_button.type = "button";
+    push_button.type = "button";
+
+    push_button.dataset.code = code;
 
     block.appendChild(messaging.make_element("p", "label", title));
 
     block.appendChild(messaging.make_element("pre", "example-text", "    Ex N:\n    State = " + state_text + "\n" + answer_lines));
 
-    block.appendChild(copy_button);
+    block.appendChild(push_button);
 
     example_output.appendChild(block);
 }
@@ -359,7 +401,7 @@ function add_checked_examples(fields, codes, extra_line){
         reason_field.hidden = !is_checked;
 
         if(is_checked && reason !== ""){
-            add_example(codes[i].code + ", " + codes[i].name, extra_line + "    True\n    Why: " + reason);
+            add_example(codes[i].code + ", " + codes[i].name, codes[i].code, extra_line + "    True\n    Why: " + reason);
         }
     }
 }
@@ -388,7 +430,7 @@ export function show_example(){
         const reason = route_reason.value.trim();
 
         if(route_code.value !== "" && reason !== ""){
-            add_example("Route", "    Route = " + route_code.value + "\n    Why: " + reason);
+            add_example("Route", route_code.value, "    Route = " + route_code.value + "\n    Why: " + reason);
         }
     }
     else if(type === "analyzer"){
@@ -397,8 +439,14 @@ export function show_example(){
     else if(type === "response"){
         const reply = example_reply.value.trim();
 
+        let code = example_branch;
+
+        if(example_branch === "c_s"){
+            code = "c_s_" + c_s_prompt.value;
+        }
+
         if(reply !== ""){
-            add_example("Response", "    Reply = " + JSON.stringify(reply));
+            add_example("Response, " + code, code, "    Reply = " + JSON.stringify(reply));
         }
     }
     else if(type === "enforcer"){
@@ -414,7 +462,7 @@ export function show_example(){
         if(violated !== "" && fixed !== "" && reason !== ""){
             const flagged_lines = "    RESPONSE_THAT_WAS_FLAGGED = " + JSON.stringify(first_reply) + "\n    REASON_VIOLATED = " + JSON.stringify(violated);
 
-            add_example("Regen", flagged_lines + "\n    Fixed = " + JSON.stringify(fixed) + "\n    Why: " + reason);
+            add_example("Regen, " + example_branch, example_branch, flagged_lines + "\n    Fixed = " + JSON.stringify(fixed) + "\n    Why: " + reason);
         }
     }
 
@@ -463,7 +511,66 @@ export function show_box_page(event){
     }
 }
 
-//puts the example or rule of the clicked copy button on the clipboard exactly as shown
+//pushes the example of the clicked button to github, right where the system reads it from
+export async function push_example(event){
+    const push_button = event.target.closest("button");
+
+    //clicked the text, not a button
+    if(push_button === null){
+        return;
+    }
+
+    const example_text = push_button.previousElementSibling;
+
+    const example_packet = {"id": example_id, "type": example_type.value, "code": push_button.dataset.code, "text": example_text.textContent};
+
+
+    //*****LOADING*****
+    //nothing on the page can be clicked till its done, so one example never goes out twice
+    example_page.inert = true;
+
+    push_button.textContent = "Pushing";
+
+    push_button.classList.add("is-loading");
+
+
+    //*****PUSH*****
+    try{
+        const response = await fetch("/api/push_example", {"method": "POST", "headers": {"Content-Type": "application/json"}, "body": JSON.stringify(example_packet)});
+
+        if(response.ok){
+            const pushed = await response.json();
+
+            push_button.disabled = true;
+
+            push_button.textContent = "Pushed, Ex " + pushed.number + " in " + pushed.file;
+
+            //0 means the same example was there before
+            if(pushed.number === 0){
+                push_button.textContent = "Already in " + pushed.file;
+            }
+        }
+        else if(response.status === 500){
+            push_button.textContent = "Push failed 500, try again";
+        }
+        else{
+            const failed = await response.json();
+
+            push_button.textContent = "Push failed, " + failed.error;
+        }
+    }
+    catch(error){
+        console.error(error);
+
+        push_button.textContent = "Push failed, site unreachable";
+    }
+
+    push_button.classList.remove("is-loading");
+
+    example_page.inert = false;
+}
+
+//puts the rule of the clicked copy button on the clipboard exactly as shown
 export async function copy_example(event){
     const copy_button = event.target.closest("button");
 

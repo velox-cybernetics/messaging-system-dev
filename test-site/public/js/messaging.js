@@ -35,8 +35,8 @@ let posting = false;
 //true while redis is being wiped, nothing gets sent till its done
 let resetting = false;
 
-//every reply in the thread, each with the user messages logged when it came in, its entry, and its info once that lands
-export const system_responses = [];
+//the chat on this page, every test in the testing tab has one just like it, so both get drawn by the same functions
+export const main_chat = {"id": CONVERSATION_ID, "thread": thread, "note": conversation_note, "example_button": document.getElementById("example-button"), "system_responses": []};
 
 
 //*****FILES*****
@@ -58,9 +58,9 @@ export function make_element(tag, class_name, text){
 
 
 //*****RESET*****
-//short line next to the icons, says what just happened or what to do next
-export function show_note(text){
-    conversation_note.textContent = text;
+//short line next to the chats icons, says what just happened or what to do next
+export function show_note(chat, text){
+    chat.note.textContent = text;
 }
 
 //wipes this id from redis then empties the thread, the id stays the same
@@ -71,14 +71,14 @@ export async function reset_conversation(){
 
     //a message halfway out would get logged right after the wipe
     if(posting){
-        show_note("still sending, try again");
+        show_note(main_chat, "still sending, try again");
 
         return;
     }
 
     resetting = true;
 
-    show_note("resetting");
+    show_note(main_chat, "resetting");
 
     try{
         const response = await fetch("/api/reset?id=" + CONVERSATION_ID, {"method": "POST"});
@@ -86,18 +86,18 @@ export async function reset_conversation(){
         if(response.ok){
             thread.textContent = "";
 
-            system_responses.length = 0;
+            main_chat.system_responses.length = 0;
 
-            show_note("reset done");
+            show_note(main_chat, "reset done");
         }
         else{
-            show_note("reset failed " + response.status);
+            show_note(main_chat, "reset failed " + response.status);
         }
     }
     catch(error){
         console.error(error);
 
-        show_note("reset failed, site unreachable");
+        show_note(main_chat, "reset failed, site unreachable");
     }
 
     resetting = false;
@@ -140,22 +140,27 @@ function draw_tray(){
     tray.textContent = "";
 
     for(let i = 0; i < picked_files.length; i++){
-        const chip = make_element("span", "chip", "");
-
-        const remove_button = make_element("button", "chip-remove", "×");
-
-        remove_button.type = "button";
-
-        remove_button.dataset.index = String(i);
-
-        remove_button.setAttribute("aria-label", "Remove " + picked_files[i].name);
-
-        chip.appendChild(make_element("span", "chip-name", picked_files[i].name));
-
-        chip.appendChild(remove_button);
-
-        tray.appendChild(chip);
+        add_chip(tray, picked_files[i].name, i);
     }
+}
+
+//one chip with an x to drop it, its spot in the list rides on the x, the test scripts use these too
+export function add_chip(chip_tray, name, index){
+    const chip = make_element("span", "chip", "");
+
+    const remove_button = make_element("button", "chip-remove", "×");
+
+    remove_button.type = "button";
+
+    remove_button.dataset.index = String(index);
+
+    remove_button.setAttribute("aria-label", "Remove " + name);
+
+    chip.appendChild(make_element("span", "chip-name", name));
+
+    chip.appendChild(remove_button);
+
+    chip_tray.appendChild(chip);
 }
 
 
@@ -185,7 +190,7 @@ export function send_message(event){
         return;
     }
 
-    const status = add_user_entry(text, picked_files);
+    const status = add_user_entry(main_chat, text, picked_files);
 
     outbox.push({"text": text, "files": picked_files, "status": status});
 
@@ -199,7 +204,7 @@ export function send_message(event){
 }
 
 //sets the line under a sent message, failures show brighter
-function show_status(status, text, failed){
+export function show_status(status, text, failed){
     status.textContent = text;
 
     status.classList.toggle("is-failed", failed);
@@ -298,7 +303,7 @@ async function post_outbox(){
 
 //*****THREAD*****
 //the users message on the right, pics show inline and other files by name, hands back its status line
-function add_user_entry(text, files){
+export function add_user_entry(chat, text, files){
     const entry = make_element("div", "entry entry-user", "");
 
     const bubble = make_element("div", "bubble", "");
@@ -329,10 +334,10 @@ function add_user_entry(text, files){
 
     entry.appendChild(status);
 
-    thread.appendChild(entry);
+    chat.thread.appendChild(entry);
 
     //keeps the newest entry in view, same as a real phone
-    thread.scrollTop = thread.scrollHeight;
+    chat.thread.scrollTop = chat.thread.scrollHeight;
 
     return status;
 }
@@ -354,9 +359,9 @@ export function show_stream_state(event){
 }
 
 //saves the user messages logged so far on the reply, the last one is the message it answered
-async function save_user_messages(system_response){
+async function save_user_messages(chat, system_response){
     try{
-        const response = await fetch("/api/user_messages?id=" + CONVERSATION_ID);
+        const response = await fetch("/api/user_messages?id=" + chat.id);
 
         if(response.ok){
             const logged = await response.json();
@@ -414,11 +419,11 @@ function add_info(entry, info){
 }
 
 //info lands right after its reply, so it goes under the last one, no match means nothing got sent, like checker_restricted
-function show_info(info){
+function show_info(chat, info){
     let entry = null;
 
-    if(system_responses.length > 0){
-        const last_response = system_responses[system_responses.length - 1];
+    if(chat.system_responses.length > 0){
+        const last_response = chat.system_responses[chat.system_responses.length - 1];
 
         if(last_response.info === null && last_response.text === info.reply_sent){
             last_response.info = info;
@@ -430,20 +435,23 @@ function show_info(info){
     if(entry === null){
         entry = make_element("div", "entry entry-system", "");
 
-        thread.appendChild(entry);
+        chat.thread.appendChild(entry);
     }
 
     add_info(entry, info);
 
-    thread.scrollTop = thread.scrollHeight;
+    chat.thread.scrollTop = chat.thread.scrollHeight;
+}
+
+//one packet off the stream, always for the chat on this page
+export function show_reply(event){
+    show_packet(main_chat, JSON.parse(event.data));
 }
 
 //one packet from the system, either a reply that goes in a bubble on the left, or the info behind the last reply
-export function show_reply(event){
-    const packet = JSON.parse(event.data);
-
+export function show_packet(chat, packet){
     if(packet.info !== undefined){
-        show_info(packet.info);
+        show_info(chat, packet.info);
 
         return;
     }
@@ -462,20 +470,21 @@ export function show_reply(event){
         entry.appendChild(bubble);
 
         //its spot in the list rides on the entry, create example reads it back on a click
-        entry.dataset.index = String(system_responses.length);
+        entry.dataset.index = String(chat.system_responses.length);
 
+        //the user messages logged by now and its info both land a moment later
         const system_response = {"text": packet.message, "user_messages": [], "entry": entry, "info": null};
 
-        system_responses.push(system_response);
+        chat.system_responses.push(system_response);
 
-        save_user_messages(system_response);
+        save_user_messages(chat, system_response);
     }
     else{
         //an empty reply still shows up, so its never missed
         add_info(entry, {"message": ""});
     }
 
-    thread.appendChild(entry);
+    chat.thread.appendChild(entry);
 
-    thread.scrollTop = thread.scrollHeight;
+    chat.thread.scrollTop = chat.thread.scrollHeight;
 }

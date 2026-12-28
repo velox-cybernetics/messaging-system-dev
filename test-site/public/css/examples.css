@@ -118,7 +118,26 @@
     margin-bottom: 6px;
 }
 
-/*one click selects all of it, in case the copy button cant*/
+/*spins on the push button till github has the example*/
+.is-loading::before {
+    content: "";
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 10px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/*one click selects all of it, in case a button cant*/
 .example-text {
     max-height: 260px;
     margin-bottom: 12px;
