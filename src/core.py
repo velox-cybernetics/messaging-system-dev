@@ -12,6 +12,8 @@ BUSINESS_TZ: str = "America/Los_Angeles"
 #******the system*****
 def the_system(messaging_batch: list, channel: str, id: str) -> None: 
     #*****STATE CHECKS***** 
+    if(bf.owner_restricted_check(id, channel)):
+        return None
     if(bf.checker_check(messaging_batch, id, channel, BUSINESS_TZ)):
         return None
     if(bf.restricted_check(messaging_batch, id, channel, BUSINESS_TZ)):
@@ -34,7 +36,7 @@ def the_system(messaging_batch: list, channel: str, id: str) -> None:
 
 def process_state(state: dict, id: str, channel: str) -> None:         
     restricted_user: str | None = ms.redis_log.read_value(f"restricted_{id}")
-    checker_restricted: str | None = ms.redis_log.read_value(f"checker_restricted_{id}")
+    checker_restricted: str | None = ms.redis_log.read_value(f"checker_restricted_{id}_{channel}")
     
     #skip if restriced or checker restriced
     if(restricted_user is not None or checker_restricted is not None):
@@ -47,3 +49,4 @@ def process_state(state: dict, id: str, channel: str) -> None:
  
     #******ROUTE TO BRANCH******
     bf.route_to_branch(route_result, state, id, channel)
+

@@ -52,7 +52,7 @@ def service_pricing_branch(state: dict, id: str, channel: str) -> None:
 
     s_p_results: tuple[str, list[str], str, tuple[bool, str]] = ms.fsa_branches.analyze_gen_enforce(state, s_p_instr_criteria.s_p_analyzer_instructions, s_p_instr_criteria.s_p_analyzer_criteria,
                                                                                                     s_p_prompts.s_p_system_prompts, s_p_instr_criteria.s_p_enforcer_instructions, S_P_DETAILS_PATH, "s_p",
-                                                                                                    model_parameters, True, id)
+                                                                                                    model_parameters, True, channel, id)
     s_p_enforcer_result: bool = s_p_results[3][0]
 
     if(s_p_enforcer_result):
@@ -167,7 +167,7 @@ def route_to_branch(route_result: str, state: dict, id: str, channel: str) -> No
     #custom services
     elif(route_result == "c_s"):
         c_s_results: tuple[str, list[str]] = ms.non_fsa_branches.pics_analyze_gen(state, c_s_instr_criteria.c_s_analyzer_instructions, c_s_instr_criteria.c_s_analyzer_criteria, 
-                                                                                  c_s_prompts.c_s_system_prompts, C_S_DETAILS_PATH, False, "c_s", channel, id, model_parameters) 
+                                                                                  c_s_prompts.c_s_system_prompts, C_S_DETAILS_PATH, "c_s", channel, id, model_parameters) 
 
         system_reply: str = c_s_results[0]
         ms.send_reply(system_reply, id, channel) 
@@ -196,6 +196,14 @@ def route_to_branch(route_result: str, state: dict, id: str, channel: str) -> No
 
 
 #******STATE CHECKS******
+def owner_restricted_check(id: str, channel: str) -> bool:
+    owner_restriced: str | None = ms.redis_log.read_value(f"owner_restricted_{id}")
+
+    if(owner_restriced is not None):
+        return True
+
+    return False
+
 def restricted_check(messaging_batch: list, id: str, channel: str, bizz_tz: str) -> bool:
     #******STATE CHECK******
     restricted_user: str | None = ms.redis_log.read_value(f"restricted_{id}")
@@ -219,7 +227,7 @@ def restricted_check(messaging_batch: list, id: str, channel: str, bizz_tz: str)
                 general_text_branch(state, id, channel)
         else:
             ms.redis_log.redis_write_msg(f"system_response_{id}", "")#write val to ensure consistent message history
-            ms.redis_log.delete_value(f"pending_state_{id}")
+            ms.redis_log.delete_value(f"pending_state_{id}_{channel}")
 
         return True
     return False
@@ -227,7 +235,7 @@ def restricted_check(messaging_batch: list, id: str, channel: str, bizz_tz: str)
 #checker_restriced check
 def checker_check(messaging_batch: list, id: str, channel: str, bizz_tz: str) -> bool:
     #******STATE CHECK******
-    checker_restricted: str | None = ms.redis_log.read_value(f"checker_restricted_{id}")
+    checker_restricted: str | None = ms.redis_log.read_value(f"checker_restricted_{id}_{channel}")
          
     #CHECKER RESTRICTED CHECK
     if(checker_restricted is not None):
@@ -240,7 +248,7 @@ def checker_check(messaging_batch: list, id: str, channel: str, bizz_tz: str) ->
         ms.redis_log.redis_write_msg(f"system_response_{id}", "")
         
         #remove from pending state since creating state wrote it 
-        ms.redis_log.delete_value(f"pending_state_{id}")
+        ms.redis_log.delete_value(f"pending_state_{id}_{channel}")
 
         #notify dev messaged in again
         ms.dev_send_discord(f"{id} still needs response and update!", id)
