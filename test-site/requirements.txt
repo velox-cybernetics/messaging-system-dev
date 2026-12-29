@@ -1,3 +1,0 @@
-fastapi>=0.135.0
-httpx
-messaging_system

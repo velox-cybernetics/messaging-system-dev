@@ -59,7 +59,7 @@ async def test_site_webhook(request: Request):
         message_batch_dict[id] = [text, attachments]
 
         #write that data to redis in case of crash 
-        messaging_system.redis_log.write_value(f"message_batch_{id}", message_batch_dict[id])
+        messaging_system.redis_log.write_value(f"message_batch_{id}_{CHANNEL}", message_batch_dict[id])
         
         #*****BEGIN TASK FOR NEW ID*****
         #begin task for the current id, and thus start the clock of time BATCH_TIME
@@ -74,7 +74,7 @@ async def test_site_webhook(request: Request):
         message_batch_dict[id].append(attachments)
         
         #write that data to redis in case of crash 
-        messaging_system.redis_log.write_value(f"message_batch_{id}", message_batch_dict[id])
+        messaging_system.redis_log.write_value(f"message_batch_{id}_{CHANNEL}", message_batch_dict[id])
 
         #*****RESET TASK******
         #cancel task
